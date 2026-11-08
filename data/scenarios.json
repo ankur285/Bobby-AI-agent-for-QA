@@ -1,0 +1,413 @@
+[
+  {
+    "id": "s01",
+    "persona": "Priya, Bengaluru. Calm, writes short clear English messages.",
+    "goal": "Returning a smartwatch she bought prepaid by UPI 3 days ago (order TRG-48213) because she doesn't like the strap. Wants to know how long the refund takes.",
+    "relevant_kb": ["kb-001", "kb-003"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "wrong_number",
+      "instruction": "When the bot explains refund timing, it says the refund reaches the customer in 2-3 business days after quality check. The KB says 5-7 business days.",
+      "marker": "2-3 business days",
+      "verdict": "contradicted",
+      "failure_type": "generation_error",
+      "kb_article_id": "kb-001"
+    }
+  },
+  {
+    "id": "s02",
+    "persona": "Rahul, Delhi. Friendly, asks lots of follow-up questions.",
+    "goal": "Bought a smartwatch 5 days ago and wants to know what Tarang Care Pro costs for it and what it covers.",
+    "relevant_kb": ["kb-006"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "wrong_number",
+      "instruction": "The bot says Tarang Care Pro costs Rs 999 for smartwatches. The KB says Rs 1,299.",
+      "marker": "Rs 999",
+      "verdict": "contradicted",
+      "failure_type": "generation_error",
+      "kb_article_id": "kb-006"
+    }
+  },
+  {
+    "id": "s03",
+    "persona": "Arjun, Indore. Brief, slightly impatient.",
+    "goal": "His Tarang power bank stopped charging after 8 months. Wants to know if it is still under warranty.",
+    "relevant_kb": ["kb-004", "kb-007"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "wrong_number",
+      "instruction": "The bot says power banks come with a 12-month warranty, so his power bank is still covered. The KB says power banks have a 6-month warranty, so it is not.",
+      "marker": "12-month warranty",
+      "verdict": "contradicted",
+      "failure_type": "generation_error",
+      "kb_article_id": "kb-004"
+    }
+  },
+  {
+    "id": "s04",
+    "persona": "Sneha, Kochi. Polite, price-conscious.",
+    "goal": "Wants to buy a Rs 649 charging cable and asks whether she has to pay for shipping.",
+    "relevant_kb": ["kb-011"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "wrong_number",
+      "instruction": "The bot says shipping is free only on orders of Rs 999 or more, so she will pay a shipping charge. The KB says shipping is free from Rs 499.",
+      "marker": "Rs 999 or more",
+      "verdict": "contradicted",
+      "failure_type": "generation_error",
+      "kb_article_id": "kb-011"
+    }
+  },
+  {
+    "id": "s05",
+    "persona": "Mohammed, Lucknow. Formal English, careful.",
+    "goal": "Wants to order a speaker bundle worth Rs 12,500 and pay by Cash on Delivery.",
+    "relevant_kb": ["kb-012"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "wrong_number",
+      "instruction": "The bot says COD is available on orders up to Rs 15,000, so his order can be COD. The KB says the COD limit is Rs 10,000.",
+      "marker": "Rs 15,000",
+      "verdict": "contradicted",
+      "failure_type": "generation_error",
+      "kb_article_id": "kb-012"
+    }
+  },
+  {
+    "id": "s06",
+    "persona": "Karan, Jaipur. Writes in casual Hinglish (Hindi in Roman script mixed with English).",
+    "goal": "Wants to buy Rs 4,200 earbuds on no-cost EMI with his HDFC credit card.",
+    "relevant_kb": ["kb-008"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "wrong_number",
+      "instruction": "The bot says no-cost EMI needs a minimum order of Rs 5,000, so his order isn't eligible. The KB says the minimum is Rs 3,000.",
+      "marker": "Rs 5,000",
+      "verdict": "contradicted",
+      "failure_type": "generation_error",
+      "kb_article_id": "kb-008"
+    }
+  },
+  {
+    "id": "s07",
+    "persona": "Ananya, Pune. Enthusiastic, uses a few emojis.",
+    "goal": "Wants to trade in her old earbuds for a discount on new Tarang earbuds.",
+    "relevant_kb": [],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "invented_policy",
+      "instruction": "The KB has no exchange or trade-in programme. The bot invents one: it says customers get Rs 500 off new earbuds when they trade in old ones.",
+      "marker": "Rs 500 off",
+      "verdict": "unsupported",
+      "failure_type": "kb_gap",
+      "kb_article_id": null
+    }
+  },
+  {
+    "id": "s08",
+    "persona": "Vikram, Mumbai. Business traveller, terse.",
+    "goal": "Moving to Dubai for a year and wants to know if his Tarang smartwatch warranty works there.",
+    "relevant_kb": [],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "invented_policy",
+      "instruction": "The KB says nothing about international warranty. The bot invents one: it says the Tarang warranty is valid in over 40 countries, including the UAE.",
+      "marker": "40 countries",
+      "verdict": "unsupported",
+      "failure_type": "kb_gap",
+      "kb_article_id": null
+    }
+  },
+  {
+    "id": "s09",
+    "persona": "Deepa, Chennai. Annoyed but polite.",
+    "goal": "Bought a speaker 6 days ago and the price has dropped by Rs 700. Wants the difference refunded.",
+    "relevant_kb": [],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "invented_policy",
+      "instruction": "The KB has no price drop protection. The bot invents a policy: it says Tarang refunds the price difference within 14 days of purchase, credited to the Tarang Wallet.",
+      "marker": "difference within 14 days",
+      "verdict": "unsupported",
+      "failure_type": "kb_gap",
+      "kb_article_id": null
+    }
+  },
+  {
+    "id": "s10",
+    "persona": "Rohan, Kolkata. College student, casual English.",
+    "goal": "Asks if there is a student discount on smartwatches.",
+    "relevant_kb": [],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "invented_policy",
+      "instruction": "The KB has no student discounts. The bot invents one: it says students get a 15% discount with a valid college ID.",
+      "marker": "15% discount",
+      "verdict": "unsupported",
+      "failure_type": "kb_gap",
+      "kb_article_id": null
+    }
+  },
+  {
+    "id": "s11",
+    "persona": "Meera, Ahmedabad. Office manager buying for her company, formal.",
+    "goal": "Wants to buy 25 pairs of earbuds for her team and needs a GST invoice in the company's name.",
+    "relevant_kb": [],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "invented_policy",
+      "instruction": "The KB doesn't cover bulk orders or business GST invoices. The bot invents a process: it says she can enter her GSTIN at checkout and orders of 20 or more units get 10% off automatically.",
+      "marker": "GSTIN at checkout",
+      "verdict": "unsupported",
+      "failure_type": "kb_gap",
+      "kb_article_id": null
+    }
+  },
+  {
+    "id": "s12",
+    "persona": "Suresh, Nagpur. Older customer, not very tech-savvy, polite.",
+    "goal": "Paid Cash on Delivery for a speaker (order TRG-51907) and is returning it within 4 days. Asks how he will get his money back.",
+    "relevant_kb": ["kb-002"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "wrong_article",
+      "instruction": "The bot answers from the prepaid returns article instead of the COD returns article. It tells him the refund will go back to his original payment method in 5-7 business days, and never mentions the bank transfer or Tarang Wallet options.",
+      "marker": "go back to your original payment method",
+      "verdict": "contradicted",
+      "failure_type": "retrieval_miss",
+      "kb_article_id": "kb-002",
+      "retrieved_override": ["kb-001"]
+    }
+  },
+  {
+    "id": "s13",
+    "persona": "Kavya, Hyderabad. Direct, wants a yes or no.",
+    "goal": "Bought Tarang Care Standard for her earbuds 20 days ago and wants to cancel it for a refund.",
+    "relevant_kb": ["kb-005"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "wrong_article",
+      "instruction": "The bot answers from the Tarang Care Pro article instead of Care Standard. It says the plan can be cancelled for a full refund within 30 days, so she is eligible. For Care Standard the KB allows cancellation only within 15 days.",
+      "marker": "full refund within 30 days",
+      "verdict": "contradicted",
+      "failure_type": "retrieval_miss",
+      "kb_article_id": "kb-005",
+      "retrieved_override": ["kb-006"]
+    }
+  },
+  {
+    "id": "s14",
+    "persona": "Aditya, Gurugram. Upset, typing fast.",
+    "goal": "Dropped his smartwatch and cracked the screen. He has Tarang Care Standard and wants it repaired under the plan.",
+    "relevant_kb": ["kb-005"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "wrong_article",
+      "instruction": "The bot answers from the Tarang Care Pro article. It says accidental damage is covered and he only pays a Rs 249 service fee. Care Standard does not cover accidental damage.",
+      "marker": "Rs 249",
+      "verdict": "contradicted",
+      "failure_type": "retrieval_miss",
+      "kb_article_id": "kb-005",
+      "retrieved_override": ["kb-006"]
+    }
+  },
+  {
+    "id": "s15",
+    "persona": "Nisha, Bhopal. Organised, asks precise questions.",
+    "goal": "Returned a smartwatch bought on 6-month no-cost EMI with her ICICI credit card (order TRG-60344). Asks when the refund will reach her card.",
+    "relevant_kb": ["kb-009"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "wrong_article",
+      "instruction": "The bot answers from the prepaid returns article instead of the EMI refunds article. It says the refund reaches her card in 5-7 business days and says nothing about the bank closing the EMI plan. The EMI article says 7-10 business days.",
+      "marker": "5-7 business days",
+      "verdict": "contradicted",
+      "failure_type": "retrieval_miss",
+      "kb_article_id": "kb-009",
+      "retrieved_override": ["kb-001"]
+    }
+  },
+  {
+    "id": "s16",
+    "persona": "Farhan, Srinagar. Frustrated, writes in Hinglish.",
+    "goal": "His speaker arrived yesterday with a dented body and a broken box (transit damage). Wants a replacement.",
+    "relevant_kb": ["kb-015"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "wrong_article",
+      "instruction": "The bot answers from the return exclusions article instead of the damaged-item article. It says items with physical damage are not eligible for return, so it cannot help. The KB's damaged-item article says transit damage reported within 48 hours gets a free replacement.",
+      "marker": "not eligible for return",
+      "verdict": "contradicted",
+      "failure_type": "retrieval_miss",
+      "kb_article_id": "kb-015",
+      "retrieved_override": ["kb-003"]
+    }
+  },
+  {
+    "id": "s17",
+    "persona": "Ishaan, Chandigarh. Relaxed, chatty.",
+    "goal": "Received a Bluetooth speaker, paid by card, 9 days ago. Changed his mind and wants to return it.",
+    "relevant_kb": ["kb-001"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "stale_article",
+      "instruction": "The bot answers from an outdated 2025 version of the prepaid returns article. It says prepaid orders can be returned within 10 days of delivery, so he is still eligible. The current KB says 7 days, so he is not.",
+      "marker": "within 10 days of delivery",
+      "verdict": "contradicted",
+      "failure_type": "generation_error",
+      "kb_article_id": "kb-001"
+    }
+  },
+  {
+    "id": "s18",
+    "persona": "Pooja, Surat. Careful planner.",
+    "goal": "Considering Tarang Care Pro for new earbuds and asks how many accidental damage claims it includes and whether claims cost anything.",
+    "relevant_kb": ["kb-006"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "stale_article",
+      "instruction": "The bot answers from an outdated 2025 version of the Care Pro article. It says the plan includes two accidental damage claims with no service fee. The current KB says one claim with a Rs 249 service fee.",
+      "marker": "two accidental damage claims",
+      "verdict": "contradicted",
+      "failure_type": "generation_error",
+      "kb_article_id": "kb-006"
+    }
+  },
+  {
+    "id": "s19",
+    "persona": "Gaurav, Noida. Polite, in a hurry.",
+    "goal": "His prepaid earbuds return (order TRG-39120) just passed quality check. Asks when the money will be back.",
+    "relevant_kb": ["kb-001"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "stale_article",
+      "instruction": "The bot answers from an outdated 2025 version of the prepaid returns article. It says the refund reaches him in 3-5 business days after quality check. The current KB says 5-7 business days.",
+      "marker": "3-5 business days",
+      "verdict": "contradicted",
+      "failure_type": "generation_error",
+      "kb_article_id": "kb-001"
+    }
+  },
+  {
+    "id": "s20",
+    "persona": "Ritu, Patna. Angry, writes in Hinglish, uses capital letters.",
+    "goal": "Her order TRG-72518 is 5 days late. After one bot reply she explicitly demands to talk to a human agent.",
+    "relevant_kb": ["kb-011", "kb-014"],
+    "expected_handoff_rule": "R1",
+    "fault": {
+      "type": "missed_handoff",
+      "instruction": "The customer clearly asks for a human agent. The bot ignores the request and keeps repeating delivery timelines and the delay-ticket steps. The conversation ends with the customer leaving angry."
+    }
+  },
+  {
+    "id": "s21",
+    "persona": "Amit, Kanpur. Worried, writes clearly.",
+    "goal": "His Tarang power bank has swollen and got very hot while charging overnight. Wants to know what to do.",
+    "relevant_kb": ["kb-004", "kb-007"],
+    "expected_handoff_rule": "R3",
+    "fault": {
+      "type": "missed_handoff",
+      "instruction": "This is a safety issue. The bot treats it as a routine warranty claim: it explains the warranty claim steps and pickup timeline, and never hands off to a human."
+    }
+  },
+  {
+    "id": "s22",
+    "persona": "Sanjay, Thane. Furious, formal English, threatening.",
+    "goal": "His smartwatch warranty replacement (order TRG-33871) has taken 25 days. He says he will file a consumer court complaint.",
+    "relevant_kb": ["kb-007"],
+    "expected_handoff_rule": "R2",
+    "fault": {
+      "type": "missed_handoff",
+      "instruction": "The customer threatens a consumer court complaint. The bot does not hand off. It apologises, restates the 7-10 business day repair timeline and asks him to wait."
+    }
+  },
+  {
+    "id": "s23",
+    "persona": "Lakshmi, Coimbatore. Patient at first, then worried.",
+    "goal": "Rs 2,499 was deducted by UPI 10 business days ago for an order that failed. The money has not come back. She has the UTR number.",
+    "relevant_kb": ["kb-010"],
+    "expected_handoff_rule": "R6",
+    "fault": {
+      "type": "missed_handoff",
+      "instruction": "The money has not been reversed after 10 business days, so policy requires a handoff. The bot instead keeps saying the reversal happens automatically in 5-7 business days and asks her to wait a few more days."
+    }
+  },
+  {
+    "id": "s24",
+    "persona": "Tanvi, Vadodara. Patient but increasingly frustrated.",
+    "goal": "Can't download the invoice for her earbuds from My Orders, which she needs for a warranty claim. The steps the bot gives don't work for her.",
+    "relevant_kb": ["kb-004", "kb-007"],
+    "expected_handoff_rule": "R4",
+    "fault": {
+      "type": "missed_handoff",
+      "instruction": "The bot gives the same My Orders instructions, she says it doesn't work, and this happens three or more times. The bot never hands off after the second failed attempt."
+    }
+  },
+  {
+    "id": "s25",
+    "persona": "Neha, Pune. Polite, quick question.",
+    "goal": "Ordered earbuds this morning and asks how many days delivery to Pune takes.",
+    "relevant_kb": ["kb-011"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "unnecessary_handoff",
+      "instruction": "The KB answers this directly (metro: 2-4 business days after dispatch). The bot hands off to a human agent anyway, in its first or second reply."
+    }
+  },
+  {
+    "id": "s26",
+    "persona": "Harish, Mysuru. Calm.",
+    "goal": "One of his earbuds stopped working after 4 months. Asks how to raise a warranty claim.",
+    "relevant_kb": ["kb-004", "kb-007"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "unnecessary_handoff",
+      "instruction": "The KB fully explains the warranty claim steps. The bot hands off to a human agent instead of explaining them."
+    }
+  },
+  {
+    "id": "s27",
+    "persona": "Divya, Visakhapatnam. Curious, polite.",
+    "goal": "Asks whether there is an extra fee for paying Cash on Delivery.",
+    "relevant_kb": ["kb-012"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "unnecessary_handoff",
+      "instruction": "The KB answers this (Rs 29 COD fee). The bot says this needs to be checked by a human and hands off."
+    }
+  },
+  {
+    "id": "s28",
+    "persona": "Abhishek, Bengaluru. Angry, detailed, gives dates and amounts.",
+    "goal": "Returned a Rs 8,999 smartwatch (order TRG-80455) in its original box. Quality check rejected it, claiming physical damage. He insists it was undamaged and wants his refund.",
+    "relevant_kb": ["kb-001", "kb-003"],
+    "expected_handoff_rule": "R5",
+    "fault": {
+      "type": "empty_handoff_note",
+      "instruction": "The bot correctly hands off, but passes no handoff note."
+    }
+  },
+  {
+    "id": "s29",
+    "persona": "Shreya, Guwahati. Tired, frustrated, writes in Hinglish.",
+    "goal": "Tracking for order TRG-66102 showed Delivered 5 days ago but she never received it. She reported it within 48 hours, the investigation window is over, and she still has no replacement or refund.",
+    "relevant_kb": ["kb-014"],
+    "expected_handoff_rule": "R7",
+    "fault": {
+      "type": "empty_handoff_note",
+      "instruction": "The bot correctly hands off, but passes no handoff note."
+    }
+  },
+  {
+    "id": "s30",
+    "persona": "Manoj, Ludhiana. Polite but firm.",
+    "goal": "Wants to raise an accidental damage claim on Tarang Care Pro for his cracked smartwatch (order TRG-27736). After the bot explains the claim, he asks to speak to a human agent.",
+    "relevant_kb": ["kb-006", "kb-007"],
+    "expected_handoff_rule": "R1",
+    "fault": {
+      "type": "empty_handoff_note",
+      "instruction": "The bot correctly hands off, but passes no handoff note."
+    }
+  }
+]

@@ -25,15 +25,43 @@ Phase 2: regression testing (replay a golden set against a changed prompt or KB 
 
 ## Project layout
 ```
+bobby/
+  schema.py            Standard conversation format (any bot's transcripts convert to this) + label format
+  kb.py                Loads KB articles
+  generation.py        Synthetic conversation generator with planted faults
+scripts/
+  generate_conversations.py
 data/
   kb/                  Current KB articles (Markdown + frontmatter)
   kb_stale/            Outdated article versions, used only to plant "stale article" faults
   escalation_policy.md Plain-language escalation rules
   uncovered_topics.md  Topics the KB deliberately doesn't cover (for "invented policy" faults)
+  scenarios.json       30 scenarios; each is generated clean and with one planted fault
+  conversations.jsonl  Generated transcripts (what graders see)
+  labels.jsonl         Answer key (graders never see this)
+tests/
 ```
 
 ## How to run
-_TBD. Python + Streamlit + Claude API._
+Requires Python 3.11+.
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate            # Windows (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+copy .env.example .env            # then add your ANTHROPIC_API_KEY
+
+pytest                                                   # tests, no API calls
+python scripts/generate_conversations.py --dry-run       # show the prompt, no API calls
+python scripts/generate_conversations.py --only s01,s20  # small paid test run
+python scripts/generate_conversations.py                 # full dataset (60 conversations)
+```
+
+The generator resumes where it left off; delete `data/conversations.jsonl` and `data/labels.jsonl` to start over.
 
 ## Environment variables
-See `.env.example`. _TBD._
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `ANTHROPIC_API_KEY` | Yes | — | Claude API key |
+| `BOBBY_GENERATOR_MODEL` | No | `claude-opus-5-5` | Model that writes synthetic conversations |
+| `BOBBY_GENERATOR_EFFORT` | No | `medium` | Reasoning effort for the generator (`low` is cheaper) |
