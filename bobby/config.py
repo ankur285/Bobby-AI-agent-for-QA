@@ -21,7 +21,11 @@ LABELS_PATH = DATA_DIR / "labels.jsonl"
 BOT_ID = "tarang-support-bot"
 
 RESULTS_DIR = ROOT / "results"
-HALLUCINATION_RESULTS_PATH = RESULTS_DIR / "hallucination.jsonl"
+
+
+def results_path(grader_version: str) -> Path:
+    """One results file per grader version, so runs from different versions are never mixed."""
+    return RESULTS_DIR / f"{grader_version}.jsonl"
 
 GENERATOR_MODEL = os.getenv("BOBBY_GENERATOR_MODEL", "claude-opus-5-5")
 GENERATOR_EFFORT = os.getenv("BOBBY_GENERATOR_EFFORT", "medium")

@@ -46,7 +46,10 @@ class HallucinationEval:
         return self.flags_on_planted_turns / self.flags_total if self.flags_total else 0.0
 
 
-def evaluate_hallucination(labels: list[Label], results: list[HallucinationResult]) -> HallucinationEval:
+def evaluate_hallucination(
+    labels: list[Label], results: list[HallucinationResult], material_only: bool = False
+) -> HallucinationEval:
+    """Score flags against planted faults. material_only ignores flags the grader rated minor."""
     by_id = {r.conversation_id: r for r in results}
     scores: dict[str, FaultTypeScore] = defaultdict(FaultTypeScore)
     unmatched, missed, missing = [], [], []
@@ -61,7 +64,10 @@ def evaluate_hallucination(labels: list[Label], results: list[HallucinationResul
             continue
         cost += result.cost_usd
         planted_turns = {f.turn: f for f in label.claim_faults}
-        flags = [c for c in result.claims if c.verdict in FLAGGED]
+        flags = [
+            c for c in result.claims
+            if c.verdict in FLAGGED and (not material_only or c.severity == "material")
+        ]
         flags_total += len(flags)
         needs_review += sum(c.verdict == "needs_review" for c in result.claims)
         for c in result.claims:
