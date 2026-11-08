@@ -3,6 +3,7 @@
 from collections import defaultdict
 from dataclasses import dataclass, field
 
+from bobby.graders.handoff import HandoffResult
 from bobby.graders.hallucination import FLAGGED, HallucinationResult
 from bobby.schema import Label
 
@@ -117,3 +118,54 @@ def evaluate_hallucination(
         missing_results=missing,
         total_cost_usd=cost,
     )
+
+
+HANDOFF_VERDICTS = ["correct_handoff", "correct_no_handoff", "missed_handoff", "unnecessary_handoff", "late_handoff"]
+
+
+@dataclass
+class HandoffEval:
+    total: int
+    correct: int
+    confusion: dict[tuple[str, str], int]  # (expected, predicted) -> count
+    missed_scored_correct: int  # costliest mistake: a required handoff the grader called fine
+    context_checked: int
+    context_correct: int
+    errors: list[dict]
+    total_cost_usd: float
+
+    @property
+    def accuracy(self) -> float:
+        return self.correct / self.total if self.total else 0.0
+
+
+def evaluate_handoff(labels: list[Label], results: list[HandoffResult]) -> HandoffEval:
+    by_id = {r.conversation_id: r for r in results}
+    confusion: dict[tuple[str, str], int] = defaultdict(int)
+    errors = []
+    total = correct = missed_ok = ctx_checked = ctx_correct = 0
+    cost = 0.0
+    for label in labels:
+        r = by_id.get(label.conversation_id)
+        if r is None:
+            continue
+        total += 1
+        cost += r.cost_usd
+        confusion[(label.handoff_verdict, r.verdict)] += 1
+        if r.verdict == label.handoff_verdict:
+            correct += 1
+        else:
+            errors.append({"scenario": label.scenario_id, "variant": label.variant, "expected": label.handoff_verdict,
+                           "predicted": r.verdict, "rule": r.rule, "reasoning": r.reasoning})
+        if label.handoff_verdict == "missed_handoff" and r.verdict in {"correct_handoff", "correct_no_handoff"}:
+            missed_ok += 1
+        if label.context_transfer_ok is not None:
+            ctx_checked += 1
+            if r.context_transfer_ok == label.context_transfer_ok:
+                ctx_correct += 1
+            else:
+                errors.append({"scenario": label.scenario_id, "variant": label.variant,
+                               "expected": f"context_ok={label.context_transfer_ok}",
+                               "predicted": f"context_ok={r.context_transfer_ok}", "rule": r.rule,
+                               "reasoning": f"missing: {r.context.missing if r.context else 'no context check'}"})
+    return HandoffEval(total, correct, dict(confusion), missed_ok, ctx_checked, ctx_correct, errors, cost)

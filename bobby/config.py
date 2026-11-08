@@ -37,6 +37,10 @@ EXTRACTOR_EFFORT = os.getenv("BOBBY_EXTRACTOR_EFFORT", "low")
 VERIFIER_MODEL = os.getenv("BOBBY_VERIFIER_MODEL", "claude-opus-5-5")
 VERIFIER_EFFORT = os.getenv("BOBBY_VERIFIER_EFFORT", "medium")
 
+# Handoff grader (runs through the Batch API at 50% price).
+HANDOFF_MODEL = os.getenv("BOBBY_HANDOFF_MODEL", "claude-opus-5-5")
+HANDOFF_EFFORT = os.getenv("BOBBY_HANDOFF_EFFORT", "medium")
+
 # USD per million tokens, for cost reporting only (list prices, Oct 2026).
 _PRICES = {
     "claude-opus-5-5": {"input": 4.00, "output": 20.00, "cache_write": 5.00, "cache_read": 0.20},
