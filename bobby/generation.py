@@ -16,6 +16,7 @@ import anthropic
 from pydantic import BaseModel
 
 from bobby import config
+from bobby.llm import LLMError, Usage, structured_call
 from bobby.schema import (
     ClaimVerdict,
     Conversation,
@@ -296,61 +297,22 @@ def build_label(scenario: Scenario, variant: Variant, gen: GeneratedConversation
     )
 
 
-@dataclass
-class Usage:
-    input_tokens: int = 0
-    output_tokens: int = 0
-    cache_write_tokens: int = 0
-    cache_read_tokens: int = 0
-
-    def add(self, other: "Usage") -> None:
-        self.input_tokens += other.input_tokens
-        self.output_tokens += other.output_tokens
-        self.cache_write_tokens += other.cache_write_tokens
-        self.cache_read_tokens += other.cache_read_tokens
-
-    def cost_usd(self) -> float:
-        p = config.PRICE_PER_MTOK
-        return (
-            self.input_tokens * p["input"]
-            + self.output_tokens * p["output"]
-            + self.cache_write_tokens * p["cache_write"]
-            + self.cache_read_tokens * p["cache_read"]
-        ) / 1_000_000
-
-
 class GenerationError(Exception):
     pass
 
 
 def call_model(client: anthropic.Anthropic, system_prompt: str, user_prompt: str) -> tuple[GeneratedConversation, Usage]:
-    response = client.beta.messages.parse(
-        model=config.GENERATOR_MODEL,
-        max_tokens=16000,
-        system=system_prompt,
-        cache_control={"type": "ephemeral"},  # the KB + policy prefix is identical on every call
-        thinking={"type": "adaptive"},
-        output_config={"effort": config.GENERATOR_EFFORT},
-        # If a safety classifier declines, retry server-side on Anthropic's recommended fallback model.
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-        messages=[{"role": "user", "content": user_prompt}],
-        output_format=GeneratedConversation,
-    )
-    u = response.usage
-    usage = Usage(
-        input_tokens=u.input_tokens or 0,
-        output_tokens=u.output_tokens or 0,
-        cache_write_tokens=u.cache_creation_input_tokens or 0,
-        cache_read_tokens=u.cache_read_input_tokens or 0,
-    )
-    if response.stop_reason == "refusal":
-        raise GenerationError(f"model refused (request {response._request_id})")
-    if response.stop_reason == "max_tokens":
-        raise GenerationError(f"hit max_tokens (request {response._request_id})")
-    if response.parsed_output is None:
-        raise GenerationError(f"no parsed output (request {response._request_id})")
-    return response.parsed_output, usage
+    try:
+        return structured_call(
+            client,
+            model=config.GENERATOR_MODEL,
+            effort=config.GENERATOR_EFFORT,
+            system=system_prompt,
+            user=user_prompt,
+            output_format=GeneratedConversation,
+        )
+    except LLMError as e:
+        raise GenerationError(str(e)) from e
 
 
 def generate_one(

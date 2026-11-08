@@ -22,7 +22,6 @@ import anthropic  # noqa: E402
 from bobby import config  # noqa: E402
 from bobby.generation import (  # noqa: E402
     GenerationError,
-    Usage,
     build_system_prompt,
     build_user_prompt,
     conversation_id,
@@ -30,6 +29,7 @@ from bobby.generation import (  # noqa: E402
     load_scenarios,
 )
 from bobby.kb import kb_as_prompt, load_articles  # noqa: E402
+from bobby.llm import Usage  # noqa: E402
 
 
 def existing_ids(path: Path) -> set[str]:
