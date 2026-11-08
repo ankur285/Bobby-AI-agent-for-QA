@@ -55,7 +55,14 @@ pytest                                                   # tests, no API calls
 python scripts/generate_conversations.py --dry-run       # show the prompt, no API calls
 python scripts/generate_conversations.py --only s01,s20  # small paid test run
 python scripts/generate_conversations.py                 # full dataset (60 conversations)
+
+python scripts/grade_hallucination.py                    # grade claims against the KB (~$1.80)
+python scripts/evaluate_hallucination.py                 # score it against the labels
+python scripts/grade_handoff.py                          # grade handoffs via the Batch API (~$0.30)
+python scripts/evaluate_handoff.py
 ```
+
+Results go to `results/<grader-version>.jsonl`.
 
 The generator resumes where it left off; delete `data/conversations.jsonl` and `data/labels.jsonl` to start over.
 
