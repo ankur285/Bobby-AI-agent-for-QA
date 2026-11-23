@@ -1,0 +1,7 @@
+# Keep the demo local-only and don't send usage statistics to Streamlit.
+[server]
+address = "localhost"
+headless = true
+
+[browser]
+gatherUsageStats = false
