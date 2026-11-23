@@ -29,6 +29,7 @@ bobby/
   schema.py            Standard conversation format (any bot's transcripts convert to this) + label format
   kb.py                Loads KB articles
   generation.py        Synthetic conversation generator with planted faults
+  report.py            Improvement report: groups grader results by owner and topic
 scripts/
   generate_conversations.py
 data/
@@ -60,9 +61,14 @@ python scripts/grade_hallucination.py                    # grade claims against 
 python scripts/evaluate_hallucination.py                 # score it against the labels
 python scripts/grade_handoff.py                          # grade handoffs via the Batch API (~$0.30)
 python scripts/evaluate_handoff.py
+
+python scripts/build_report.py                           # improvement report from saved results (free)
 ```
 
-Results go to `results/<grader-version>.jsonl`.
+Results go to `results/<grader-version>.jsonl`. The report goes to
+`results/report-<hallucination-version>+<handoff-version>.md`: top fixes, then issues grouped by owner
+(content team, retrieval, prompt, handoff integration, escalation policy) with quoted evidence.
+Owners, fix text and priorities are set in `ISSUE_ROUTING` in `bobby/config.py`.
 
 The generator resumes where it left off; delete `data/conversations.jsonl` and `data/labels.jsonl` to start over.
 

@@ -27,6 +27,53 @@ def results_path(grader_version: str) -> Path:
     """One results file per grader version, so runs from different versions are never mixed."""
     return RESULTS_DIR / f"{grader_version}.jsonl"
 
+# Improvement report: who owns each issue type, what the fix usually is, and how urgent it is.
+# priority: lower number = fix first. Missed handoffs come first because the customer is left stuck.
+ISSUE_ROUTING = {
+    "missed_handoff": {
+        "owner": "Conversation design / escalation policy",
+        "fix": "Bot should have handed off to a human but didn't. Tighten the handoff trigger for this rule.",
+        "priority": 0,
+    },
+    "generation_error": {
+        "owner": "Bot builder: prompt / model",
+        "fix": "Bot had the right article but answered wrongly. Fix the prompt or add guardrails for this topic.",
+        "priority": 1,
+    },
+    "retrieval_miss": {
+        "owner": "Bot builder: retrieval",
+        "fix": "Bot fetched the wrong article. Tune search so this article is retrieved for these questions.",
+        "priority": 1,
+    },
+    "kb_gap": {
+        "owner": "Content / KB team",
+        "fix": "Bot stated something the KB doesn't cover. Add or clarify the article, or tell the bot not to answer.",
+        "priority": 1,
+    },
+    "late_handoff": {
+        "owner": "Conversation design / escalation policy",
+        "fix": "Bot handed off, but later than the policy allows. Make the trigger fire earlier.",
+        "priority": 2,
+    },
+    "handoff_context": {
+        "owner": "Bot builder: handoff integration",
+        "fix": "Handoff note left out required context, so the agent or customer had to repeat work.",
+        "priority": 2,
+    },
+    "unnecessary_handoff": {
+        "owner": "Conversation design / escalation policy",
+        "fix": "Bot handed off a question the KB answers. Costs agent time; let the bot answer.",
+        "priority": 3,
+    },
+    "unclassified": {
+        "owner": "Needs triage",
+        "fix": "Grader couldn't tell retrieval from generation (no retrieval log). Check by hand.",
+        "priority": 4,
+    },
+}
+REPORT_EXAMPLES_PER_GROUP = 2
+REPORT_TOP_N = 5
+
 GENERATOR_MODEL = os.getenv("BOBBY_GENERATOR_MODEL", "claude-opus-5-5")
 GENERATOR_EFFORT = os.getenv("BOBBY_GENERATOR_EFFORT", "medium")
 GENERATOR_MAX_ATTEMPTS = 3
