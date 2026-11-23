@@ -1,6 +1,7 @@
-# Keep the demo local-only and don't send usage statistics to Streamlit.
+# Don't send usage statistics to Streamlit.
+# Local runs bind to localhost via the README command (--server.address localhost); that setting
+# isn't kept here so it can't interfere with Streamlit Community Cloud's own server settings.
 [server]
-address = "localhost"
 headless = true
 
 [browser]

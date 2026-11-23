@@ -67,7 +67,7 @@ python scripts/evaluate_handoff.py
 
 python scripts/build_report.py                           # improvement report from saved results (free)
 
-streamlit run app.py                                     # UI at http://localhost:8501 (free, no API calls)
+streamlit run app.py --server.address localhost          # UI at http://localhost:8501 (free, no API calls)
 ```
 
 Results go to `results/<grader-version>.jsonl`. The report goes to
@@ -77,7 +77,8 @@ Owners, fix text and priorities are set in `ISSUE_ROUTING` in `bobby/config.py`.
 
 The UI is read-only over saved results: pick grader versions in the sidebar. The conversation explorer
 shows each flag on the exact bot turn; the *Show answer key* toggle puts the planted fault next to it.
-`.streamlit/config.toml` keeps the app on localhost and turns off Streamlit's usage statistics.
+`.streamlit/config.toml` turns off Streamlit's usage statistics; `--server.address localhost` keeps a local run
+off your network.
 
 The generator resumes where it left off; delete `data/conversations.jsonl` and `data/labels.jsonl` to start over.
 
