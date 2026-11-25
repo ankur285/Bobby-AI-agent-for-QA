@@ -1,6 +1,8 @@
 # Bobby — QA for AI Agents
 
 > Status: MVP in progress. Synthetic data only.
+>
+> **Live demo:** https://bobby-ai.streamlit.app/ (free hosting sleeps when idle; if you see a wake-up button, click it and wait ~30 seconds)
 
 ## What it does
 Bobby reads an AI support agent's conversations and finds where the agent is failing and who should fix it. It grades two things that human-QA scorecards miss:
