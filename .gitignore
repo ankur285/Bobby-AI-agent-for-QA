@@ -1,8 +1,56 @@
+# --- Secrets: never commit ---
 .env
 .env.*
 !.env.example
-node_modules/
-__pycache__/
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+*credentials*.json
+*token*.json
+service-account*.json
+secrets.toml
+.streamlit/secrets.toml
+
+# --- Python environments and caches ---
 .venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Build outputs ---
+build/
+dist/
+*.egg-info/
+
+# --- JS (not used yet, kept for safety) ---
+node_modules/
+
+# --- Large / binary data ---
+# data/*.jsonl and results/*.jsonl are committed ON PURPOSE (small, synthetic,
+# needed to reproduce accuracy numbers). Block bulky formats instead.
+*.parquet
+*.feather
+*.sqlite
+*.sqlite3
+*.db
+*.pkl
+*.h5
+*.zip
+*.tar.gz
+data/raw/
+data/tmp/
+
+# --- Editor / OS junk ---
 *.log
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/
