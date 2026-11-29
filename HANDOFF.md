@@ -40,7 +40,7 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env               # cloud sessions: set env vars in the environment instead
 
-pytest                                       # 47 tests, no API calls, no key needed
+pytest                                       # 50 tests, no API calls, no key needed
 python scripts/evaluate_hallucination.py     # score saved results against labels (free)
 python scripts/evaluate_handoff.py           # (free)
 python scripts/build_report.py               # rebuild improvement report (free)
@@ -81,7 +81,8 @@ Current numbers (strict scoring against the unreviewed answer key):
 - handoff-v1: 58/60 verdicts match the labels; 11/11 handoff-note context checks; 0 missed handoffs graded as fine
 
 ## In progress
-Nothing is half-built in code. The next step (below) was agreed in principle but not started.
+Task 1 is done: `review/answer-key-review.md` (built by `python scripts/build_review_sheet.py`) is waiting for Ank's
+rulings. Don't fill in or suggest rulings. Once Ank has ticked the boxes, start task 2.
 
 ## Next tasks (priority order)
 1. **Answer-key review sheet (no API calls).** Create a Markdown review sheet in the repo (e.g.
