@@ -84,6 +84,12 @@ Current numbers (strict scoring against the unreviewed answer key):
 Task 1 is done: `review/answer-key-review.md` (built by `python scripts/build_review_sheet.py`) is waiting for Ank's
 rulings. Don't fill in or suggest rulings. Once Ank has ticked the boxes, start task 2.
 
+2026-12-07: Ank got a second opinion from ChatGPT using `review/second-opinion-prompt.md`. Its output, plus Claude's
+factual check of it, is in `review/second-opinion-gpt.md`. It is **advisory, not Ank's rulings**. Claude suggested Ank
+quick-read the well-grounded items and decide the judgement-call items (H03, H04, H06, H07, H08) personally. Ank
+hasn't ruled yet.
+If task 2 uses any AI-assisted rulings, say so in DECISIONS.md and next to the post-review numbers.
+
 ## Next tasks (priority order)
 1. **Answer-key review sheet (no API calls).** Create a Markdown review sheet in the repo (e.g.
    `review/answer-key-review.md`) listing every disputed label so **Ank rules on each one, not Claude**:
