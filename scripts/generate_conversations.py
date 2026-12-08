@@ -44,9 +44,12 @@ def main() -> int:
     parser.add_argument("--only", help="Comma-separated scenario ids, e.g. s01,s20")
     parser.add_argument("--workers", type=int, default=4, help="Parallel API calls (default 4)")
     parser.add_argument("--dry-run", action="store_true", help="Print the prompts for the first job and exit")
+    parser.add_argument("--dataset", choices=sorted(config.DATASETS), default="dev",
+                        help="dev: the 60 conversations the graders were tuned on; test: the held-out set")
     args = parser.parse_args()
 
-    scenarios = load_scenarios()
+    ds = config.DATASETS[args.dataset]
+    scenarios = load_scenarios(ds.scenarios)
     if args.only:
         wanted = {s.strip() for s in args.only.split(",")}
         unknown = wanted - {s.id for s in scenarios}
@@ -60,7 +63,7 @@ def main() -> int:
         config.POLICY_PATH.read_text(encoding="utf-8"),
     )
 
-    done = existing_ids(config.LABELS_PATH)
+    done = existing_ids(ds.labels)
     jobs = [
         (s, v)
         for s in scenarios
@@ -81,15 +84,15 @@ def main() -> int:
         print("Nothing to generate: all requested conversations already exist.")
         return 0
 
-    print(f"Generating {len(jobs)} conversation(s) with {config.GENERATOR_MODEL} (effort {config.GENERATOR_EFFORT})...")
+    print(f"[{ds.name}] Generating {len(jobs)} conversation(s) with {config.GENERATOR_MODEL} (effort {config.GENERATOR_EFFORT})...")
     client = anthropic.Anthropic()
     total = Usage()
     failures = []
 
     with (
         ThreadPoolExecutor(max_workers=args.workers) as pool,
-        config.CONVERSATIONS_PATH.open("a", encoding="utf-8") as conv_file,
-        config.LABELS_PATH.open("a", encoding="utf-8") as label_file,
+        ds.conversations.open("a", encoding="utf-8") as conv_file,
+        ds.labels.open("a", encoding="utf-8") as label_file,
     ):
         futures = {pool.submit(generate_one, client, system_prompt, s, v): (s, v) for s, v in jobs}
         for future in as_completed(futures):

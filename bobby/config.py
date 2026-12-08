@@ -1,6 +1,7 @@
 """Paths, model settings and prices. Values that change per environment come from .env."""
 
 import os
+from dataclasses import dataclass
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -30,6 +31,31 @@ RESULTS_DIR = ROOT / "results"
 def results_path(grader_version: str) -> Path:
     """One results file per grader version, so runs from different versions are never mixed."""
     return RESULTS_DIR / f"{grader_version}.jsonl"
+
+
+@dataclass(frozen=True)
+class Dataset:
+    """Where one dataset's inputs, answer key and grader results live.
+
+    "dev" is the original 60 conversations; the graders were tuned on it. "test" is a held-out set generated after
+    the graders were frozen, so its numbers measure how well they generalise.
+    """
+    name: str
+    scenarios: Path
+    conversations: Path
+    labels: Path
+    results_dir: Path
+
+    def results_path(self, grader_version: str) -> Path:
+        return self.results_dir / f"{grader_version}.jsonl"
+
+
+TEST_DIR = DATA_DIR / "test"
+DATASETS = {
+    "dev": Dataset("dev", SCENARIOS_PATH, CONVERSATIONS_PATH, LABELS_PATH, RESULTS_DIR),
+    "test": Dataset("test", TEST_DIR / "scenarios.json", TEST_DIR / "conversations.jsonl", TEST_DIR / "labels.jsonl",
+                    RESULTS_DIR / "test"),
+}
 
 # Improvement report: who owns each issue type, what the fix usually is, and how urgent it is.
 # priority: lower number = fix first. Missed handoffs come first because the customer is left stuck.

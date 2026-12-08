@@ -130,3 +130,20 @@ def test_wrong_article_sets_retrieval_log_to_the_wrong_article():
     assert clean.messages[1].retrieved_article_ids == ["kb-002"]
     assert faulty.messages[0].retrieved_article_ids is None
     assert build_label(s, "faulty", gen).claim_faults[0].failure_type == "retrieval_miss"
+
+
+def test_test_set_scenarios_are_valid_and_separate_from_dev():
+    from bobby import config
+    from bobby.generation import CLAIM_FAULTS, conversation_id, load_scenarios
+
+    dev = load_scenarios(config.DATASETS["dev"].scenarios)
+    test = load_scenarios(config.DATASETS["test"].scenarios)
+    kb_ids = {p.name[:6] for p in config.KB_DIR.glob("kb-*.md")}
+    for s in test:
+        assert set(s.relevant_kb) <= kb_ids, s.id
+        if s.fault.type in CLAIM_FAULTS:
+            assert s.fault.marker and s.fault.verdict and s.fault.failure_type, s.id
+            assert s.fault.kb_article_id is None or s.fault.kb_article_id in kb_ids, s.id
+    ids = lambda ss: {conversation_id(s.id, v) for s in ss for v in ("clean", "faulty")}
+    assert not ids(dev) & ids(test)
+    assert len({config.DATASETS[n].results_dir for n in ("dev", "test")}) == 2

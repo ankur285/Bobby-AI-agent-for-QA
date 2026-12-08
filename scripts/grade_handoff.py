@@ -37,13 +37,17 @@ from bobby.schema import Conversation  # noqa: E402
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--limit", type=int, help="Grade at most N conversations")
+    parser.add_argument("--dataset", choices=sorted(config.DATASETS), default="dev",
+                        help="dev: the 60 conversations the graders were tuned on; test: the held-out set")
     args = parser.parse_args()
 
-    out = config.results_path(GRADER_VERSION)
-    state = config.RESULTS_DIR / f".{GRADER_VERSION}.pending.json"
+    ds = config.DATASETS[args.dataset]
+    ds.results_dir.mkdir(parents=True, exist_ok=True)
+    out = ds.results_path(GRADER_VERSION)
+    state = ds.results_dir / f".{GRADER_VERSION}.pending.json"
     current = prompt_hash()
 
-    conversations = read_jsonl(config.CONVERSATIONS_PATH, Conversation)
+    conversations = read_jsonl(ds.conversations, Conversation)
     done = set()
     if out.exists():
         done = {r.conversation_id for r in read_jsonl(out, HandoffResult) if r.prompt_hash == current}

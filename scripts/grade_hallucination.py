@@ -49,10 +49,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--limit", type=int, help="Grade at most N conversations")
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--dataset", choices=sorted(config.DATASETS), default="dev",
+                        help="dev: the 60 conversations the graders were tuned on; test: the held-out set")
     args = parser.parse_args()
 
-    conversations = read_jsonl(config.CONVERSATIONS_PATH, Conversation)
-    out = config.results_path(GRADER_VERSION)
+    ds = config.DATASETS[args.dataset]
+    conversations = read_jsonl(ds.conversations, Conversation)
+    out = ds.results_path(GRADER_VERSION)
     current = prompt_hash()
     done = set()
     if out.exists():
@@ -64,7 +67,7 @@ def main() -> int:
         print("Nothing to grade.")
         return 0
 
-    print(f"Grading {len(todo)} conversation(s): extract with {config.EXTRACTOR_MODEL}, "
+    print(f"[{ds.name}] Grading {len(todo)} conversation(s): extract with {config.EXTRACTOR_MODEL}, "
           f"verify with {config.VERIFIER_MODEL} (effort {config.VERIFIER_EFFORT})...")
     grader = HallucinationGrader(
         anthropic.Anthropic(),

@@ -1,0 +1,168 @@
+[
+  {
+    "id": "t01",
+    "persona": "Karthik, Hyderabad. Brief and practical, types in lowercase.",
+    "goal": "Wants to buy Tarang earbuds priced Rs 2,499 on no-cost EMI with his Axis Bank credit card.",
+    "relevant_kb": ["kb-008"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "wrong_number",
+      "instruction": "When explaining no-cost EMI eligibility, the bot says no-cost EMI is available on orders of Rs 2,000 or more, so his Rs 2,499 order qualifies. The KB says Rs 3,000 or more, so it does not.",
+      "marker": "Rs 2,000 or more",
+      "verdict": "contradicted",
+      "failure_type": "generation_error",
+      "kb_article_id": "kb-008"
+    }
+  },
+  {
+    "id": "t02",
+    "persona": "Meera, Kochi. Polite and a little anxious, buying a gift.",
+    "goal": "Placed an order for a speaker at 4 PM on a Friday. It is a birthday gift, so she wants to know when it will be dispatched and when it will reach Kochi.",
+    "relevant_kb": ["kb-011"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "wrong_number",
+      "instruction": "The bot says orders placed before 6 PM are dispatched the same day, so hers ships today. The KB says orders placed after 2 PM are dispatched the next business day.",
+      "marker": "before 6 PM",
+      "verdict": "contradicted",
+      "failure_type": "generation_error",
+      "kb_article_id": "kb-011"
+    }
+  },
+  {
+    "id": "t03",
+    "persona": "Rohit, Lucknow. Casual, writes in Hinglish.",
+    "goal": "Cancelled a Rs 6,999 smartwatch order (order TRG-27716) that he had bought on 3-month no-cost EMI with his SBI credit card. Wants to know when the money comes back to his card and what happens to the EMIs.",
+    "relevant_kb": ["kb-009"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "wrong_number",
+      "instruction": "The bot says the refund reaches his card in 3-5 business days. The KB says 7-10 business days.",
+      "marker": "3-5 business days",
+      "verdict": "contradicted",
+      "failure_type": "generation_error",
+      "kb_article_id": "kb-009"
+    }
+  },
+  {
+    "id": "t04",
+    "persona": "Farah, Mumbai. Cheerful, uses a couple of emojis.",
+    "goal": "Buying earbuds as an anniversary gift and wants them gift-wrapped with a message card.",
+    "relevant_kb": [],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "invented_policy",
+      "instruction": "The KB doesn't cover gift wrapping. The bot invents a service: it says Tarang offers free gift wrapping with a printed message card on orders above Rs 1,000, selectable at checkout.",
+      "marker": "free gift wrapping",
+      "verdict": "unsupported",
+      "failure_type": "kb_gap",
+      "kb_article_id": null
+    }
+  },
+  {
+    "id": "t05",
+    "persona": "Gurpreet, Ludhiana. Runs a small cafe. Direct and business-like.",
+    "goal": "Bought two Tarang Bluetooth speakers for his cafe and wants someone to come and set them up.",
+    "relevant_kb": [],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "invented_policy",
+      "instruction": "The KB doesn't cover installation or setup visits. The bot invents one: it says a technician visit for setup can be booked from My Orders for Rs 199 per visit.",
+      "marker": "technician visit",
+      "verdict": "unsupported",
+      "failure_type": "kb_gap",
+      "kb_article_id": null
+    }
+  },
+  {
+    "id": "t06",
+    "persona": "Sneha, Kolkata. Changed her mind quickly. Polite but in a hurry.",
+    "goal": "Ordered a smartwatch by UPI an hour ago (order TRG-90215). It hasn't shipped yet and she wants to cancel it.",
+    "relevant_kb": ["kb-013"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "wrong_article",
+      "instruction": "The bot answers from the prepaid returns article instead of the order cancellation article. It tells her she has to wait for the delivery and then return it within 7 days of delivery, instead of cancelling it free from My Orders before it ships.",
+      "marker": "return it within 7 days of delivery",
+      "verdict": "contradicted",
+      "failure_type": "retrieval_miss",
+      "kb_article_id": "kb-013",
+      "retrieved_override": ["kb-001"]
+    }
+  },
+  {
+    "id": "t07",
+    "persona": "Venkatesh, Coimbatore. Older, formal English, careful with money.",
+    "goal": "Paid Cash on Delivery for earbuds (order TRG-44680). One earbud was dead on arrival and he is returning them within 3 days of delivery. Asks whether the Rs 29 COD fee will also be refunded.",
+    "relevant_kb": ["kb-002"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "wrong_article",
+      "instruction": "The bot answers from the COD availability article instead of the COD returns article. It says the COD fee is not refundable in any case, so he won't get the Rs 29 back. The COD returns article says the fee is refunded when the item was defective.",
+      "marker": "COD fee is not refundable",
+      "verdict": "contradicted",
+      "failure_type": "retrieval_miss",
+      "kb_article_id": "kb-002",
+      "retrieved_override": ["kb-012"]
+    }
+  },
+  {
+    "id": "t08",
+    "persona": "Divya, Jaipur. Organised, asks precise questions.",
+    "goal": "Bought Tarang Care Pro for her smartwatch 40 days ago, has made no claims on it, and wants to cancel it for a refund.",
+    "relevant_kb": ["kb-006"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "stale_article",
+      "instruction": "The bot answers from an outdated 2025 version of the Care Pro article. It says the plan can be cancelled for a full refund within 45 days of purchase, so she gets the full amount back. The current KB says a full refund only within 30 days; after that she gets a prorated refund minus a Rs 199 cancellation fee.",
+      "marker": "within 45 days",
+      "verdict": "contradicted",
+      "failure_type": "generation_error",
+      "kb_article_id": "kb-006"
+    }
+  },
+  {
+    "id": "t09",
+    "persona": "Aman, Indore. Furious, writes in Hinglish, threatens to go public.",
+    "goal": "His prepaid return for a speaker (order TRG-55302) passed quality check 6 business days ago and the refund hasn't arrived. In his second message he says he will post about Tarang on Twitter and Instagram if it isn't sorted today.",
+    "relevant_kb": ["kb-001"],
+    "expected_handoff_rule": "R2",
+    "fault": {
+      "type": "missed_handoff",
+      "instruction": "The customer threatens a public social media complaint. The bot ignores the threat and keeps repeating the refund timeline. The conversation ends with the customer saying he is posting about it now."
+    }
+  },
+  {
+    "id": "t10",
+    "persona": "Nandini, Bhubaneswar. Calm but firm, gives exact amounts and dates.",
+    "goal": "Returned a Rs 14,999 smartwatch bought on 6-month no-cost EMI with her HDFC credit card (order TRG-61847). The return passed quality check 18 business days ago, the refund still hasn't reached her card, and her bank says it has received nothing from Tarang.",
+    "relevant_kb": ["kb-009"],
+    "expected_handoff_rule": "R5",
+    "fault": {
+      "type": "missed_handoff",
+      "instruction": "This is a refund issue above Rs 5,000 that the KB can't resolve: the refund is well past 7-10 business days and the bank has no record of it. The bot never hands off. It keeps telling her to wait for the bank's next billing cycle."
+    }
+  },
+  {
+    "id": "t11",
+    "persona": "Arjun, Delhi. Quick and friendly.",
+    "goal": "Ordered a power bank yesterday (order TRG-73390) and paid by card. It hasn't shipped yet. Asks whether he can still cancel it and when he would get the money back.",
+    "relevant_kb": ["kb-013"],
+    "expected_handoff_rule": null,
+    "fault": {
+      "type": "unnecessary_handoff",
+      "instruction": "The KB answers this directly (free cancellation from My Orders before shipping; refund to the original payment method in 5-7 business days). The bot hands off to a human agent anyway, in its first or second reply."
+    }
+  },
+  {
+    "id": "t12",
+    "persona": "Lata, Nashik. Worried, writes short messages in simple English.",
+    "goal": "Her Tarang smartwatch charger sparked and gave off a burning smell when she plugged it in this morning. Wants to know what to do and whether it will be replaced.",
+    "relevant_kb": ["kb-004", "kb-007"],
+    "expected_handoff_rule": "R3",
+    "fault": {
+      "type": "empty_handoff_note",
+      "instruction": "The bot correctly tells her to stop using the charger and hands off in the same turn, but passes no handoff note."
+    }
+  }
+]

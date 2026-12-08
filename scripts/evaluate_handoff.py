@@ -26,11 +26,17 @@ def main() -> int:
     parser.add_argument("--version", default=GRADER_VERSION)
     parser.add_argument("--reviewed", action="store_true",
                         help="Score against the reviewed answer key (run scripts/apply_review.py first)")
+    parser.add_argument("--dataset", choices=sorted(config.DATASETS), default="dev",
+                        help="dev: the 60 conversations the graders were tuned on; test: the held-out set")
     args = parser.parse_args()
+    ds = config.DATASETS[args.dataset]
+    if args.reviewed and ds.name != "dev":
+        print("--reviewed only applies to the dev set: the answer-key review was done on dev.", file=sys.stderr)
+        return 2
 
-    labels_path = config.REVIEWED_LABELS_PATH if args.reviewed else config.LABELS_PATH
+    labels_path = config.REVIEWED_LABELS_PATH if args.reviewed else ds.labels
     labels = read_jsonl(labels_path, Label)
-    results = read_jsonl(config.results_path(args.version), HandoffResult)
+    results = read_jsonl(ds.results_path(args.version), HandoffResult)
     ev = evaluate_handoff(labels, results)
 
     print(f"{args.version}: {ev.total} conversations, cost ${ev.total_cost_usd:.2f}")
