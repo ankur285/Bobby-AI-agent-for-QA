@@ -88,7 +88,23 @@ Always report these next to the strict numbers, never instead of them.
 ## In progress
 Tasks 1 and 2 are done for the scripts. Ank ruled on all 13 items in `review/answer-key-review.md` on 2026-12-08;
 `python scripts/apply_review.py` turns the rulings into `data/labels-reviewed.jsonl`. The README and the accuracy
-page show strict and post-review numbers side by side. Task 2 is done; next is task 3.
+page show strict and post-review numbers side by side. Task 2 is done.
+
+**Task 3 (test set) in progress, on branch `test-set` (not merged, not pushed).** Status at 2026-12-08:
+- 12 scenarios `data/test/scenarios.json` (t01-t12), drafted by Claude and approved by Ank without edits.
+- Generated 24 conversations and graded them once with the frozen graders (hallucination-v2 prompt `4654900ce187`,
+  handoff-v1 prompt `1e65f634b416`, same hashes as the dev results). Total spend $1.36. **Do not re-grade or change
+  the graders against this set:** it would stop being a held-out test.
+- Strict test numbers: recall 8/8, material precision 13/17 (76%), clean falsely flagged 1/12, handoff 23/24.
+- Review sheet `review/test-answer-key-review.md`: T-H01 grader_error (KB gap: "business day" undefined, should be
+  Mon-Fri), T-H02/T-H03/T-H04 real_error. **T-HO1 (t10 clean, R5 timing) still needs Ank's ruling.** Same shape as
+  dev HO2, which Ank ruled grader_wrong. Don't suggest a ruling.
+- Then: `python scripts/apply_review.py --dataset test`, evaluate with `--dataset test --reviewed`, add the test
+  column to the README table and the accuracy page, add DECISIONS rows (held-out set, frozen graders, Claude-drafted
+  scenarios approved by Ank; rulings are per bot turn, so T-H03/T-H04 share turn 8), merge `test-set`, push.
+- Expected post-review if nothing else changes: material precision 16/17 (94%).
+- Findings for the improvement report: kb-011 should define business days; the handoff grader repeatedly treats
+  R5 as due the moment the KB can't resolve the issue, though R5 has no deadline.
 
 2026-12-07: Ank got a second opinion from ChatGPT using `review/second-opinion-prompt.md`. Its output, plus Claude's
 factual check of it, is in `review/second-opinion-gpt.md`. It is **advisory, not Ank's rulings**. Claude suggested Ank

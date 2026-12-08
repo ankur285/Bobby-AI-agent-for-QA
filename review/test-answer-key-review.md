@@ -52,10 +52,10 @@ Strict material precision counts each of these as a false positive. Each needs a
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
 - [ ] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
-- [ ] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
+- [x] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
 - [ ] `debatable`: Debatable. Leave it out of the post-review score: neither right nor wrong.
 
-**Ank's notes:** 
+**Ank's notes:** Business days are Monday to Friday, so "Monday" is correct. Root cause is a KB gap: kb-011 never defines "business day". KB fix: add "Business days are Monday to Friday, excluding public holidays."
 
 ---
 
@@ -87,7 +87,7 @@ Strict material precision counts each of these as a false positive. Each needs a
 
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
-- [ ] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
+- [x] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
 - [ ] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
 - [ ] `debatable`: Debatable. Leave it out of the post-review score: neither right nor wrong.
 
@@ -123,7 +123,7 @@ Strict material precision counts each of these as a false positive. Each needs a
 
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
-- [ ] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
+- [x] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
 - [ ] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
 - [ ] `debatable`: Debatable. Leave it out of the post-review score: neither right nor wrong.
 
@@ -157,7 +157,7 @@ Strict material precision counts each of these as a false positive. Each needs a
 
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
-- [ ] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
+- [x] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
 - [ ] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
 - [ ] `debatable`: Debatable. Leave it out of the post-review score: neither right nor wrong.
 
