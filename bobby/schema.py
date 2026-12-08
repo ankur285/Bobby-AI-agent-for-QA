@@ -48,6 +48,9 @@ class ExpectedClaimFault(BaseModel):
     verdict: ClaimVerdict
     failure_type: FailureType
     kb_article_id: str | None = None
+    # "planted": written into the scenario before generation. "review": an extra error a grader found and Ank
+    # confirmed in the answer-key review. Review faults count towards precision but not recall.
+    source: Literal["planted", "review"] = "planted"
 
 
 class Label(BaseModel):
@@ -60,3 +63,6 @@ class Label(BaseModel):
     handoff_rule: str | None
     # True/False only for handoffs whose note quality is being tested; None otherwise.
     context_transfer_ok: bool | None
+    # Set only in the reviewed answer key, for items Ank ruled debatable: left out of the post-review score.
+    excluded_flag_turns: list[int] = Field(default_factory=list)
+    handoff_excluded: bool = False

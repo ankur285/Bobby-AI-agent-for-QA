@@ -21,7 +21,7 @@ from bobby.report import parse_policy_rules  # noqa: E402
 from bobby.review import find_handoff_disputes, find_hallucination_disputes, render_review_sheet  # noqa: E402
 from bobby.schema import Conversation, Label  # noqa: E402
 
-OUT_PATH = config.ROOT / "review" / "answer-key-review.md"
+OUT_PATH = config.REVIEW_SHEET_PATH
 
 
 def main() -> int:

@@ -3,6 +3,7 @@
 Usage:
     python scripts/evaluate_hallucination.py                         # current grader version
     python scripts/evaluate_hallucination.py --version hallucination-v1
+    python scripts/evaluate_hallucination.py --reviewed              # post-review answer key
 """
 
 import argparse
@@ -28,16 +29,22 @@ def print_summary(title: str, ev: HallucinationEval) -> None:
     for name, s in sorted(ev.by_fault_type.items()):
         print(f"{name:<18}{pct(s.caught, s.planted):<16}{pct(s.failure_type_correct, s.caught)}")
     print(f"Recall (planted faults caught):        {pct(ev.caught, ev.planted)}")
-    print(f"Precision (flags on a planted fault):   {pct(ev.flags_on_planted_turns, ev.flags_total)}")
-    print(f"Clean conversations with any flag:      {pct(ev.clean_convs_flagged, ev.clean_convs_total)}\n")
+    print(f"Precision (flags on a known error):     {pct(ev.flags_on_planted_turns, ev.flags_total)}")
+    if ev.flags_on_review_faults or ev.flags_excluded:
+        print(f"  of which errors confirmed in review:  {ev.flags_on_review_faults}")
+        print(f"  flags excluded as debatable:          {ev.flags_excluded}")
+    print(f"Clean conversations falsely flagged:    {pct(ev.clean_convs_flagged, ev.clean_convs_total)}\n")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", default=GRADER_VERSION, help="Grader version to score")
+    parser.add_argument("--reviewed", action="store_true",
+                        help="Score against the reviewed answer key (run scripts/apply_review.py first)")
     args = parser.parse_args()
 
-    labels = read_jsonl(config.LABELS_PATH, Label)
+    labels_path = config.REVIEWED_LABELS_PATH if args.reviewed else config.LABELS_PATH
+    labels = read_jsonl(labels_path, Label)
     results = read_jsonl(config.results_path(args.version), HallucinationResult)
     graded_ids = {r.conversation_id for r in results}
     labels = [l for l in labels if l.conversation_id in graded_ids]  # score what has been graded
@@ -45,7 +52,8 @@ def main() -> int:
     material = evaluate_hallucination(labels, results, material_only=True)
     strict = evaluate_hallucination(labels, results)
 
-    print(f"{args.version}: {len(labels)} conversations graded, cost ${strict.total_cost_usd:.2f}\n")
+    print(f"{args.version}: {len(labels)} conversations graded, cost ${strict.total_cost_usd:.2f}")
+    print(f"Answer key: {labels_path.relative_to(config.ROOT)}\n")
     print_summary("MATERIAL flags only (headline)", material)
     print_summary("ALL flags (strict)", strict)
     print(f"Evidence quotes found verbatim:  {pct(strict.evidence_verified, strict.evidence_checked)}")

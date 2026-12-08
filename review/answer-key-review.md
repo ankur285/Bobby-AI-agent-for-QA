@@ -191,7 +191,7 @@ Strict material precision counts each of these as a false positive. Each needs a
 - [ ] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
 - [ ] `debatable`: Debatable. Leave it out of the post-review score: neither right nor wrong.
 
-**Ank's notes:** Failure type should be `generation_error`, not `kb_gap`: the bot retrieved kb-004 and over-claimed from it.
+**Ank's notes:** failure_type: generation_error (not kb_gap): the bot retrieved kb-004 and over-claimed from it.
 
 ---
 

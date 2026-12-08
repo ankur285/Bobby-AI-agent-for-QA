@@ -80,9 +80,15 @@ Current numbers (strict scoring against the unreviewed answer key):
 - hallucination-v2: recall 19/19, **material precision 34/45 (76%)**, clean conversations falsely flagged 2/30
 - handoff-v1: 58/60 verdicts match the labels; 11/11 handoff-note context checks; 0 missed handoffs graded as fine
 
+Post-review numbers (2026-12-08, against `data/labels-reviewed.jsonl`; add `--reviewed` to the evaluate scripts):
+- hallucination-v2: recall 19/19, **material precision 42/45 (93%)**, clean conversations falsely flagged 1/30
+- handoff-v1: 59/60
+Always report these next to the strict numbers, never instead of them.
+
 ## In progress
-Task 1 is done: `review/answer-key-review.md` (built by `python scripts/build_review_sheet.py`) is waiting for Ank's
-rulings. Don't fill in or suggest rulings. Once Ank has ticked the boxes, start task 2.
+Tasks 1 and 2 are done for the scripts. Ank ruled on all 13 items in `review/answer-key-review.md` on 2026-12-08;
+`python scripts/apply_review.py` turns the rulings into `data/labels-reviewed.jsonl`. Still to do for task 2: show
+the post-review numbers in the README and on the accuracy page (Ank to decide how).
 
 2026-12-07: Ank got a second opinion from ChatGPT using `review/second-opinion-prompt.md`. Its output, plus Claude's
 factual check of it, is in `review/second-opinion-gpt.md`. It is **advisory, not Ank's rulings**. Claude suggested Ank

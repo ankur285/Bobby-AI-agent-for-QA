@@ -2,6 +2,7 @@
 
 Usage:
     python scripts/evaluate_handoff.py
+    python scripts/evaluate_handoff.py --reviewed    # post-review answer key
 """
 
 import argparse
@@ -23,13 +24,18 @@ SHORT = {"correct_handoff": "ok_hand", "correct_no_handoff": "ok_none", "missed_
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", default=GRADER_VERSION)
+    parser.add_argument("--reviewed", action="store_true",
+                        help="Score against the reviewed answer key (run scripts/apply_review.py first)")
     args = parser.parse_args()
 
-    labels = read_jsonl(config.LABELS_PATH, Label)
+    labels_path = config.REVIEWED_LABELS_PATH if args.reviewed else config.LABELS_PATH
+    labels = read_jsonl(labels_path, Label)
     results = read_jsonl(config.results_path(args.version), HandoffResult)
     ev = evaluate_handoff(labels, results)
 
-    print(f"{args.version}: {ev.total} conversations, cost ${ev.total_cost_usd:.2f}\n")
+    print(f"{args.version}: {ev.total} conversations, cost ${ev.total_cost_usd:.2f}")
+    excluded = f" ({ev.excluded} excluded as debatable)" if ev.excluded else ""
+    print(f"Answer key: {labels_path.relative_to(config.ROOT)}{excluded}\n")
     print(f"Verdict accuracy:                    {ev.correct}/{ev.total} ({100 * ev.accuracy:.0f}%)")
     print(f"Missed handoffs graded as fine:      {ev.missed_scored_correct}  (costliest error)")
     print(f"Context transfer correct:            {ev.context_correct}/{ev.context_checked}\n")

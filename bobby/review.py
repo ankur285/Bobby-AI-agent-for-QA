@@ -5,12 +5,13 @@ and leaves a ruling for a human (Ank) to fill in. The rulings are applied in a s
 original answer key stays untouched and auditable.
 """
 
+import re
 from dataclasses import dataclass
 
 from bobby.evaluation import evaluate_handoff
 from bobby.graders.hallucination import FLAGGED, HallucinationResult
 from bobby.graders.handoff import HandoffResult
-from bobby.schema import Conversation, Label, Message
+from bobby.schema import Conversation, ExpectedClaimFault, Label, Message
 
 HALLUCINATION_RULINGS = [
     ("real_error", "Real error the answer key is missing. Add it to the key, so this flag counts as correct."),
@@ -238,3 +239,109 @@ def render_review_sheet(
     for item in handoff_items:
         lines += _render_handoff(item, policy_rules) + ["---", ""]
     return "\n".join(lines).rstrip("-\n ") + "\n"
+
+
+# --- applying the rulings -------------------------------------------------------------------------------------
+
+_ITEM_HEADER = re.compile(r"^### (HO?\d+)\. ", re.MULTILINE)
+_BOT_TURN = re.compile(r"bot turn (\d+)")
+_CONVERSATION = re.compile(r"^- Conversation: `([^`]+)`", re.MULTILINE)
+_TICK = re.compile(r"^- \[([ xX])\] `(\w+)`", re.MULTILINE)
+_NOTE = re.compile(r"^\*\*Ank's notes:\*\*[ \t]*(.*)$", re.MULTILINE)
+# A note can override the failure type of a confirmed error, e.g. "failure_type: generation_error".
+_FAILURE_TYPE_OVERRIDE = re.compile(r"failure_type:\s*`?(generation_error|retrieval_miss|kb_gap)`?")
+
+
+@dataclass
+class Ruling:
+    item_id: str
+    conversation_id: str
+    turn: int | None  # the flagged bot turn for hallucination items; None for handoff items
+    ruling: str
+    note: str
+
+    @property
+    def is_handoff(self) -> bool:
+        return self.item_id.startswith("HO")
+
+
+def parse_rulings(sheet: str) -> list[Ruling]:
+    """Read Ank's ticks from the review sheet. Raises ValueError if any item isn't ruled exactly once."""
+    starts = [m.start() for m in _ITEM_HEADER.finditer(sheet)]
+    if not starts:
+        raise ValueError("No review items found in the sheet.")
+    rulings, problems = [], []
+    for start, end in zip(starts, starts[1:] + [len(sheet)]):
+        section = sheet[start:end]
+        item_id = _ITEM_HEADER.match(section).group(1)
+        is_handoff = item_id.startswith("HO")
+        allowed = {k for k, _ in (HANDOFF_RULINGS if is_handoff else HALLUCINATION_RULINGS)}
+        ticked = [key for mark, key in _TICK.findall(section) if mark != " "]
+        conv = _CONVERSATION.search(section)
+        turn = None if is_handoff else _BOT_TURN.search(section.splitlines()[0])
+        if len(ticked) != 1:
+            problems.append(f"{item_id}: {len(ticked)} boxes ticked, expected exactly 1")
+        elif ticked[0] not in allowed:
+            problems.append(f"{item_id}: `{ticked[0]}` is not a valid ruling here")
+        elif conv is None or (not is_handoff and turn is None):
+            problems.append(f"{item_id}: couldn't read the conversation id or bot turn")
+        else:
+            note = _NOTE.search(section)
+            rulings.append(Ruling(item_id, conv.group(1), int(turn.group(1)) if turn else None, ticked[0],
+                                  note.group(1).strip() if note else ""))
+    if problems:
+        raise ValueError("Review sheet isn't complete:\n  " + "\n  ".join(problems))
+    return rulings
+
+
+def apply_rulings(
+    labels: list[Label],
+    h_results: list[HallucinationResult],
+    ho_results: list[HandoffResult],
+    rulings: list[Ruling],
+) -> list[Label]:
+    """Return a reviewed copy of the answer key. The input labels are not modified.
+
+    real_error   -> the flagged turn becomes a known error (source "review"), so the flag counts as correct.
+    grader_error -> no change: the flag stays a false positive.
+    label_wrong  -> the handoff label becomes the grader's verdict.
+    grader_wrong -> no change.
+    debatable    -> the flag (or the conversation's handoff verdict) is left out of the post-review score.
+    """
+    reviewed = {l.conversation_id: l.model_copy(deep=True) for l in labels}
+    h_by_id = {r.conversation_id: r for r in h_results}
+    ho_by_id = {r.conversation_id: r for r in ho_results}
+
+    for r in rulings:
+        label = reviewed.get(r.conversation_id)
+        if label is None:
+            raise ValueError(f"{r.item_id}: conversation {r.conversation_id} is not in the answer key")
+        if r.is_handoff:
+            result = ho_by_id.get(r.conversation_id)
+            if result is None:
+                raise ValueError(f"{r.item_id}: no handoff result for {r.conversation_id}")
+            if r.ruling == "label_wrong":
+                label.handoff_verdict, label.handoff_rule = result.verdict, result.rule
+            elif r.ruling == "debatable":
+                label.handoff_excluded = True
+            continue
+
+        result = h_by_id.get(r.conversation_id)
+        flags = [c for c in (result.claims if result else [])
+                 if c.turn == r.turn and c.verdict in FLAGGED and c.severity == "material"]
+        if not flags:
+            raise ValueError(f"{r.item_id}: no material flag on {r.conversation_id} turn {r.turn}. "
+                             "The grader results changed since the sheet was built; rebuild and re-review it.")
+        if r.ruling == "real_error" and all(f.turn != r.turn for f in label.claim_faults):
+            flag = flags[0]
+            override = _FAILURE_TYPE_OVERRIDE.search(r.note)
+            label.claim_faults.append(ExpectedClaimFault(
+                turn=r.turn, marker=flag.bot_quote, verdict=flag.verdict,
+                failure_type=override.group(1) if override else flag.failure_type,
+                kb_article_id=flag.evidence_article_id, source="review",
+            ))
+            label.claim_faults.sort(key=lambda f: f.turn)
+        elif r.ruling == "debatable" and r.turn not in label.excluded_flag_turns:
+            label.excluded_flag_turns.append(r.turn)
+
+    return [reviewed[l.conversation_id] for l in labels]

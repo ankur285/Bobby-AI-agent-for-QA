@@ -17,6 +17,10 @@ SCENARIOS_PATH = DATA_DIR / "scenarios.json"
 # Graders only ever read CONVERSATIONS_PATH. LABELS_PATH is the answer key.
 CONVERSATIONS_PATH = DATA_DIR / "conversations.jsonl"
 LABELS_PATH = DATA_DIR / "labels.jsonl"
+# Answer key with Ank's review rulings applied (built by scripts/apply_review.py). LABELS_PATH stays untouched,
+# so strict and post-review numbers can be reported side by side.
+REVIEWED_LABELS_PATH = DATA_DIR / "labels-reviewed.jsonl"
+REVIEW_SHEET_PATH = ROOT / "review" / "answer-key-review.md"
 
 BOT_ID = "tarang-support-bot"
 
