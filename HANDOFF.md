@@ -87,8 +87,8 @@ Always report these next to the strict numbers, never instead of them.
 
 ## In progress
 Tasks 1 and 2 are done for the scripts. Ank ruled on all 13 items in `review/answer-key-review.md` on 2026-12-08;
-`python scripts/apply_review.py` turns the rulings into `data/labels-reviewed.jsonl`. Still to do for task 2: show
-the post-review numbers in the README and on the accuracy page (Ank to decide how).
+`python scripts/apply_review.py` turns the rulings into `data/labels-reviewed.jsonl`. The README and the accuracy
+page show strict and post-review numbers side by side. Task 2 is done; next is task 3.
 
 2026-12-07: Ank got a second opinion from ChatGPT using `review/second-opinion-prompt.md`. Its output, plus Claude's
 factual check of it, is in `review/second-opinion-gpt.md`. It is **advisory, not Ank's rulings**. Claude suggested Ank
