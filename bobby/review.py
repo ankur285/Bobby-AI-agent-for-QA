@@ -190,15 +190,26 @@ def render_review_sheet(
     handoff_items: list[HandoffItem],
     policy_rules: dict[str, str],
     kb_files: dict[str, str] | None = None,
+    labels_file: str = "data/labels.jsonl",
+    recall: tuple[int, int] | None = None,
 ) -> str:
-    """kb_files maps article id -> file name in data/kb/, used to link articles from the sheet."""
+    """kb_files maps article id -> file name in data/kb/, used to link articles from the sheet.
+
+    labels_file is the answer key shown in the text; recall is (caught, planted) for the "not in this sheet" note.
+    """
     kb_files = kb_files or {}
+    if recall is None:
+        missed_note = "planted faults the grader missed (the evaluation script lists them)."
+    else:
+        caught, planted = recall
+        missed_note = (f"planted faults the grader missed ({'there are none' if caught == planted else planted - caught}"
+                       f": recall is {caught}/{planted}).")
     n_h, n_ho = len(hallucination_items), len(handoff_items)
     lines = [
         "# Answer-key review",
         "",
         f"Every place where a grader (`{hallucination_version}`, `{handoff_version}`) disagrees with the answer "
-        "key (`data/labels.jsonl`). Each disagreement is either a **grader error** or a **label error**: the "
+        f"key (`{labels_file}`). Each disagreement is either a **grader error** or a **label error**: the "
         "answer key was written before the conversations were generated, and the generator sometimes made extra "
         "mistakes nobody planted.",
         "",
@@ -210,7 +221,7 @@ def render_review_sheet(
         "2. Use the KB articles in [`data/kb/`](../data/kb/) and the [escalation policy]"
         "(../data/escalation_policy.md) as the source of truth. The grader's reasoning is a claim to check, "
         "not a fact.",
-        "3. The rulings will be applied to a **separate** reviewed-labels file. `data/labels.jsonl` stays as it "
+        f"3. The rulings will be applied to a **separate** reviewed-labels file. `{labels_file}` stays as it "
         "is, so both the strict and the post-review numbers can be reported side by side.",
         "",
         "| Section | Items | What a disagreement means |",
@@ -219,7 +230,7 @@ def render_review_sheet(
         f"| B. Handoff verdicts | {n_ho} | The grader's handoff verdict differs from the label |",
         "",
         "Not in this sheet: minor-severity flags (they don't count towards the headline precision) and "
-        "planted faults the grader missed (there are none: recall is 19/19).",
+        + missed_note,
         "",
         "---",
         "",

@@ -30,11 +30,8 @@ def main() -> int:
                         help="dev: the 60 conversations the graders were tuned on; test: the held-out set")
     args = parser.parse_args()
     ds = config.DATASETS[args.dataset]
-    if args.reviewed and ds.name != "dev":
-        print("--reviewed only applies to the dev set: the answer-key review was done on dev.", file=sys.stderr)
-        return 2
 
-    labels_path = config.REVIEWED_LABELS_PATH if args.reviewed else ds.labels
+    labels_path = ds.reviewed_labels if args.reviewed else ds.labels
     labels = read_jsonl(labels_path, Label)
     results = read_jsonl(ds.results_path(args.version), HandoffResult)
     ev = evaluate_handoff(labels, results)

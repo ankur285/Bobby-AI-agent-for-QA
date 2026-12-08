@@ -45,6 +45,8 @@ class Dataset:
     conversations: Path
     labels: Path
     results_dir: Path
+    reviewed_labels: Path  # answer key with Ank's review rulings applied
+    review_sheet: Path
 
     def results_path(self, grader_version: str) -> Path:
         return self.results_dir / f"{grader_version}.jsonl"
@@ -52,9 +54,11 @@ class Dataset:
 
 TEST_DIR = DATA_DIR / "test"
 DATASETS = {
-    "dev": Dataset("dev", SCENARIOS_PATH, CONVERSATIONS_PATH, LABELS_PATH, RESULTS_DIR),
+    "dev": Dataset("dev", SCENARIOS_PATH, CONVERSATIONS_PATH, LABELS_PATH, RESULTS_DIR,
+                   REVIEWED_LABELS_PATH, REVIEW_SHEET_PATH),
     "test": Dataset("test", TEST_DIR / "scenarios.json", TEST_DIR / "conversations.jsonl", TEST_DIR / "labels.jsonl",
-                    RESULTS_DIR / "test"),
+                    RESULTS_DIR / "test", TEST_DIR / "labels-reviewed.jsonl",
+                    ROOT / "review" / "test-answer-key-review.md"),
 }
 
 # Improvement report: who owns each issue type, what the fix usually is, and how urgent it is.
