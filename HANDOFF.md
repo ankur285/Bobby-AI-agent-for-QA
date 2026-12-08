@@ -81,7 +81,7 @@ Current numbers (strict scoring against the unreviewed answer key):
 - handoff-v1: 58/60 verdicts match the labels; 11/11 handoff-note context checks; 0 missed handoffs graded as fine
 
 Post-review numbers (2026-12-08, against `data/labels-reviewed.jsonl`; add `--reviewed` to the evaluate scripts):
-- hallucination-v2: recall 19/19, **material precision 42/45 (93%)**, clean conversations falsely flagged 1/30
+- hallucination-v2: recall 19/19, **material precision 43/45 (96%)**, clean conversations falsely flagged 1/30
 - handoff-v1: 59/60
 Always report these next to the strict numbers, never instead of them.
 

@@ -20,11 +20,11 @@ B2B teams run many AI agents but can't tell how well they perform or where they 
 | | Strict | After answer-key review |
 |---|---|---|
 | Hallucination recall (planted faults caught) | 19/19 | 19/19 |
-| Hallucination precision (material flags) | 34/45 (76%) | **42/45 (93%)** |
+| Hallucination precision (material flags) | 34/45 (76%) | **43/45 (96%)** |
 | Clean conversations falsely flagged | 2/30 | 1/30 |
 | Handoff verdicts matching the answer key | 58/60 | 59/60 |
 
-*Strict* scores against the answer key as written before the conversations were generated. The generator made some extra mistakes nobody planted, so I reviewed every disagreement between the graders and the key by hand ([`review/answer-key-review.md`](review/answer-key-review.md)): 8 flags were real errors the key was missing, 3 were grader mistakes, and one handoff label was wrong. Both columns are reproducible. Caveat: the hallucination grader was tuned on these same conversations, so these numbers are optimistic until it's measured on a fresh test set.
+*Strict* scores against the answer key as written before the conversations were generated. The generator made some extra mistakes nobody planted, so I reviewed every disagreement between the graders and the key by hand ([`review/answer-key-review.md`](review/answer-key-review.md)): 9 flags were real errors the key was missing, 2 were grader mistakes, and one handoff label was wrong. Both columns are reproducible. Caveat: the hallucination grader was tuned on these same conversations, so these numbers are optimistic until it's measured on a fresh test set.
 
 ## MVP scope
 1. Synthetic dataset: a fictional Indian electronics brand ("Tarang Electronics"), with a KB, an escalation policy and conversations with planted faults.

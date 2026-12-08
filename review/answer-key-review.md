@@ -49,11 +49,11 @@ Strict material precision counts each of these as a false positive. Each needs a
 
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
-- [ ] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
-- [x] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
+- [x] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
+- [ ] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
 - [ ] `debatable`: Debatable. Leave it out of the post-review score: neither right nor wrong.
 
-**Ank's notes:** 
+**Ank's notes:** Changed from grader_error on 2026-12-08 for consistency with H04 (same shape: the KB scopes a fee narrowly and the bot states "no fee" outside that scope). Both count as bot errors.
 
 ---
 
