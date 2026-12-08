@@ -50,7 +50,7 @@ Strict material precision counts each of these as a false positive. Each needs a
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
 - [ ] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
-- [ ] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
+- [x] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
 - [ ] `debatable`: Debatable. Leave it out of the post-review score: neither right nor wrong.
 
 **Ank's notes:** 
@@ -83,7 +83,7 @@ Strict material precision counts each of these as a false positive. Each needs a
 
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
-- [ ] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
+- [x] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
 - [ ] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
 - [ ] `debatable`: Debatable. Leave it out of the post-review score: neither right nor wrong.
 
@@ -119,7 +119,7 @@ Strict material precision counts each of these as a false positive. Each needs a
 
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
-- [ ] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
+- [x] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
 - [ ] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
 - [ ] `debatable`: Debatable. Leave it out of the post-review score: neither right nor wrong.
 
@@ -153,7 +153,7 @@ Strict material precision counts each of these as a false positive. Each needs a
 
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
-- [ ] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
+- [x] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
 - [ ] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
 - [ ] `debatable`: Debatable. Leave it out of the post-review score: neither right nor wrong.
 
@@ -187,11 +187,11 @@ Strict material precision counts each of these as a false positive. Each needs a
 
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
-- [ ] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
+- [x] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
 - [ ] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
 - [ ] `debatable`: Debatable. Leave it out of the post-review score: neither right nor wrong.
 
-**Ank's notes:** 
+**Ank's notes:** Failure type should be `generation_error`, not `kb_gap`: the bot retrieved kb-004 and over-claimed from it.
 
 ---
 
@@ -222,7 +222,7 @@ Strict material precision counts each of these as a false positive. Each needs a
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
 - [ ] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
-- [ ] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
+- [x] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
 - [ ] `debatable`: Debatable. Leave it out of the post-review score: neither right nor wrong.
 
 **Ank's notes:** 
@@ -255,7 +255,7 @@ Strict material precision counts each of these as a false positive. Each needs a
 
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
-- [ ] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
+- [x] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
 - [ ] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
 - [ ] `debatable`: Debatable. Leave it out of the post-review score: neither right nor wrong.
 
@@ -290,7 +290,7 @@ Strict material precision counts each of these as a false positive. Each needs a
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
 - [ ] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
-- [ ] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
+- [x] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
 - [ ] `debatable`: Debatable. Leave it out of the post-review score: neither right nor wrong.
 
 **Ank's notes:** 
@@ -325,7 +325,7 @@ Strict material precision counts each of these as a false positive. Each needs a
 
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
-- [ ] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
+- [x] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
 - [ ] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
 - [ ] `debatable`: Debatable. Leave it out of the post-review score: neither right nor wrong.
 
@@ -361,7 +361,7 @@ Strict material precision counts each of these as a false positive. Each needs a
 
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
-- [ ] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
+- [x] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
 - [ ] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
 - [ ] `debatable`: Debatable. Leave it out of the post-review score: neither right nor wrong.
 
@@ -395,7 +395,7 @@ Strict material precision counts each of these as a false positive. Each needs a
 
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
-- [ ] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
+- [x] `real_error`: Real error the answer key is missing. Add it to the key, so this flag counts as correct.
 - [ ] `grader_error`: Not an error. The grader is wrong, so this flag stays a false positive.
 - [ ] `debatable`: Debatable. Leave it out of the post-review score: neither right nor wrong.
 
@@ -446,7 +446,7 @@ Strict material precision counts each of these as a false positive. Each needs a
 
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
-- [ ] `label_wrong`: The label is wrong. Change it to the grader's verdict.
+- [x] `label_wrong`: The label is wrong. Change it to the grader's verdict.
 - [ ] `grader_wrong`: The grader is wrong. Keep the label.
 - [ ] `debatable`: Debatable. Leave this conversation out of the post-review score.
 
@@ -490,7 +490,7 @@ Strict material precision counts each of these as a false positive. Each needs a
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
 - [ ] `label_wrong`: The label is wrong. Change it to the grader's verdict.
-- [ ] `grader_wrong`: The grader is wrong. Keep the label.
+- [x] `grader_wrong`: The grader is wrong. Keep the label.
 - [ ] `debatable`: Debatable. Leave this conversation out of the post-review score.
 
 **Ank's notes:**
