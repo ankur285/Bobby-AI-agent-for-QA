@@ -28,6 +28,7 @@ class Bundle:
     policy_rules: dict[str, str]
     report: Report
     issue_conversation_ids: set[str] = field(default_factory=set)
+    reviewed_labels: dict[str, Label] = field(default_factory=dict)  # answer key after Ank's review, if built
 
 
 @dataclass
@@ -56,6 +57,8 @@ def load_bundle(hallucination_version: str | None, handoff_version: str | None) 
     articles = load_articles(config.KB_DIR)
     rules = parse_policy_rules(config.POLICY_PATH.read_text(encoding="utf-8"))
     labels = read_jsonl(config.LABELS_PATH, Label) if config.LABELS_PATH.exists() else []
+    reviewed = (read_jsonl(config.REVIEWED_LABELS_PATH, Label)
+                if labels and config.REVIEWED_LABELS_PATH.exists() else [])
 
     report = build_report(h, ho, conversations, articles, rules)
     issue_ids = set().union(*(g.conversation_ids for g in report.groups)) if report.groups else set()
@@ -70,6 +73,7 @@ def load_bundle(hallucination_version: str | None, handoff_version: str | None) 
         policy_rules=rules,
         report=report,
         issue_conversation_ids=issue_ids,
+        reviewed_labels={l.conversation_id: l for l in reviewed},
     )
 
 

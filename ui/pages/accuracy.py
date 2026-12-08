@@ -23,20 +23,32 @@ if b.hallucination:
     results = list(b.hallucination.values())
     ev = evaluate_hallucination(labels, results, material_only=True)
     strict = evaluate_hallucination(labels, results)
+    reviewed_labels = [b.reviewed_labels[l.conversation_id] for l in labels if l.conversation_id in b.reviewed_labels]
+    rev = evaluate_hallucination(reviewed_labels, results, material_only=True) if reviewed_labels else None
 
     st.header(f"Hallucination grader ({b.hallucination_version})")
     st.warning("These numbers are optimistic: the grader prompt was tuned on this same set of conversations. "
                "A fresh test set is still to do.")
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Recall (planted faults caught)", pct(ev.caught, ev.planted), f"{ev.caught}/{ev.planted}", delta_color="off")
-    c2.metric("Precision (material flags)", pct(ev.flags_on_planted_turns, ev.flags_total),
-              f"{ev.flags_on_planted_turns}/{ev.flags_total}", delta_color="off")
-    c3.metric("Clean conversations flagged", pct(ev.clean_convs_flagged, ev.clean_convs_total),
-              f"{ev.clean_convs_flagged}/{ev.clean_convs_total}", delta_color="off")
-    c4.metric("Evidence quotes verified", pct(strict.evidence_verified, strict.evidence_checked),
-              f"{strict.evidence_verified}/{strict.evidence_checked}", delta_color="off")
-    st.caption("Precision is strict: a flag counts as correct only if it lands on a planted fault. "
-               "Manual review found most unmatched flags are real errors the answer key doesn't list.")
+    cols = st.columns(5 if rev else 4)
+    cols[0].metric("Recall (planted faults caught)", pct(ev.caught, ev.planted), f"{ev.caught}/{ev.planted}",
+                   delta_color="off")
+    cols[1].metric("Precision, strict (material flags)", pct(ev.flags_on_planted_turns, ev.flags_total),
+                   f"{ev.flags_on_planted_turns}/{ev.flags_total}", delta_color="off")
+    if rev:
+        cols[2].metric("Precision after answer-key review", pct(rev.flags_on_planted_turns, rev.flags_total),
+                       f"{rev.flags_on_planted_turns}/{rev.flags_total}", delta_color="off")
+    cols[-2].metric("Clean conversations falsely flagged (strict)", pct(ev.clean_convs_flagged, ev.clean_convs_total),
+                    f"{ev.clean_convs_flagged}/{ev.clean_convs_total}", delta_color="off")
+    cols[-1].metric("Evidence quotes verified", pct(strict.evidence_verified, strict.evidence_checked),
+                    f"{strict.evidence_verified}/{strict.evidence_checked}", delta_color="off")
+    st.caption("Strict: a flag counts as correct only if it lands on a planted fault.")
+    if rev:
+        st.caption(f"After review: every material flag with no planted fault was ruled on by hand "
+                   f"(review/answer-key-review.md). {rev.flags_on_review_faults} were real errors the answer key "
+                   f"was missing, so they count as correct; {rev.flags_excluded} were left out as debatable; the rest "
+                   f"stay false positives. Recall is unchanged because review-found errors don't count towards it. "
+                   f"Clean conversations falsely flagged after review: "
+                   f"{rev.clean_convs_flagged}/{rev.clean_convs_total}.")
 
     st.dataframe(
         [{"Fault type": name, "Planted": s.planted, "Caught": s.caught,
@@ -56,12 +68,17 @@ if b.hallucination:
 
 if b.handoff:
     hev = evaluate_handoff(list(b.labels.values()), list(b.handoff.values()))
+    hrev = evaluate_handoff(list(b.reviewed_labels.values()), list(b.handoff.values())) if b.reviewed_labels else None
     st.header(f"Handoff grader ({b.handoff_version})")
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Verdicts matching answer key", pct(hev.correct, hev.total), f"{hev.correct}/{hev.total}", delta_color="off")
-    c2.metric("Missed handoffs graded as fine", hev.missed_scored_correct, help="The costliest grader mistake.")
-    c3.metric("Handoff-note checks correct", pct(hev.context_correct, hev.context_checked),
-              f"{hev.context_correct}/{hev.context_checked}", delta_color="off")
+    cols = st.columns(4 if hrev else 3)
+    cols[0].metric("Verdicts matching answer key (strict)", pct(hev.correct, hev.total), f"{hev.correct}/{hev.total}",
+                   delta_color="off")
+    if hrev:
+        cols[1].metric("Verdicts after answer-key review", pct(hrev.correct, hrev.total),
+                       f"{hrev.correct}/{hrev.total}", delta_color="off")
+    cols[-2].metric("Missed handoffs graded as fine", hev.missed_scored_correct, help="The costliest grader mistake.")
+    cols[-1].metric("Handoff-note checks correct", pct(hev.context_correct, hev.context_checked),
+                    f"{hev.context_correct}/{hev.context_checked}", delta_color="off")
 
     st.markdown("**Confusion matrix** (rows = answer key, columns = grader)")
     st.dataframe(
