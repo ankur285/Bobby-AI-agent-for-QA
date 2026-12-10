@@ -110,28 +110,22 @@ problem, the work and the impact; `render.yaml` deploys it as a Render static si
 Bobby as a **portfolio project for now**. Everything a real pilot would need is in `V2-PILOT.md`; don't start it
 unless Ank asks.
 
-## Next tasks (priority order)
-1. **Answer-key review sheet (no API calls).** Create a Markdown review sheet in the repo (e.g.
-   `review/answer-key-review.md`) listing every disputed label so **Ank rules on each one, not Claude**:
-   - the 11 hallucination-v2 material flags that don't match a label (DECISIONS.md says about 8 are real errors the
-     key is missing and about 3 are debatable). For each, show the conversation id, bot turn, claim, grader verdict,
-     quoted evidence, and a blank "Ank's ruling" field.
-   - handoff s24 (clean) and s28 (faulty): the labels are one bot turn late. The generator handed off late and the
-     grader correctly called it late.
-2. **Apply Ank's rulings and re-score.** Update `data/labels.jsonl` (or add a separate reviewed-labels file and
-   keep the original, which is preferred because it's auditable). Re-run the evaluations, then report **both** strict
-   (76%) and post-review precision in the README, DECISIONS.md and the accuracy page.
-3. ~~**Fresh test set.**~~ Done 2026-12-10, see above. About 10–15 new hand-written scenarios, giving about 20–30 conversations (roughly $2–4). This is
-   needed because v2 was tuned on the current 60 conversations, so 76% is optimistic. Get Ank's OK before spending money.
-4. **"Option A" (Ank hasn't decided yet).** In the top 5 fixes (Overview page and report), several rows are missed
-   handoffs that each come from a single conversation. Option A merges them into one row. Ask Ank before building it.
-5. **Wrap-up.** Update the README status line with the final numbers, add screenshots (Ank takes them), and do a
-   final DECISIONS.md pass.
+## Status: complete (2026-12-10)
+All planned tasks are done:
+1. Answer-key review sheet (dev): done 2026-12-08.
+2. Rulings applied, strict and post-review numbers side by side: done 2026-12-08.
+3. Held-out test set: done 2026-12-10 (94% precision after review).
+4. "Option A" (merge single-conversation missed-handoff rows in the top 5 fixes): **dropped** by Ank on 2026-12-10.
+   Kept as a v2 item in `V2-PILOT.md`.
+5. Wrap-up: README status line, screenshots (`docs/screenshots/`, taken by Claude with Playwright from a local
+   Streamlit run and the live website), final DECISIONS.md pass: done 2026-12-10.
+
+There is no open task. Only start v2 work (`V2-PILOT.md`) if Ank asks.
 
 ## Known issues
-- Answer key is imperfect (see tasks 1–2). Strict precision understates the grader.
+- Answer key is imperfect, so strict precision understates the grader; the reviewed numbers correct for it.
 - The v2 hallucination grader was tuned on the dev set, so dev numbers are optimistic; quote the held-out test set (94%).
-- The top 5 fixes is dominated by one-conversation missed-handoff rows (task 4).
+- The top 5 fixes is dominated by one-conversation missed-handoff rows (Option A, dropped; see `V2-PILOT.md`).
 - Streamlit free hosting sleeps when idle. The first visit takes about 30 seconds to wake.
 - Stale-KB faults are labelled `generation_error`. Detecting stale content needs KB version history (a deliberate
   scope decision, see DECISIONS.md).

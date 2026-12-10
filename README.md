@@ -1,6 +1,6 @@
 # Bobby — QA for AI Agents
 
-> Status: MVP in progress. Synthetic data only.
+> Status: **complete** as a portfolio project (December 2026). Synthetic data only. Held-out test set: 8/8 planted hallucinations caught, 94% precision after review, 23/24 handoff verdicts correct.
 >
 > **Live demo:** https://bobby-ai.streamlit.app/ (free hosting sleeps when idle; if you see a wake-up button, click it and wait ~30 seconds)
 >
@@ -33,6 +33,20 @@ B2B teams run many AI agents but can't tell how well they perform or where they 
 
 The hallucination grader was tuned on the dev set, so the dev numbers are optimistic. The **held-out test set** is the honest measure: 12 new scenarios, generated after both graders were frozen and graded once, with no prompt changes afterwards. Precision held up (94% vs 96% after review).
 
+## Screenshots
+
+| Project website | Results section |
+|---|---|
+| ![Project website hero](docs/screenshots/website-hero.png) | ![Results section of the website](docs/screenshots/website-results.png) |
+
+| Demo: overview and top 5 fixes | Demo: improvement report by owner |
+|---|---|
+| ![Overview page](docs/screenshots/demo-overview.png) | ![Improvement report page](docs/screenshots/demo-report.png) |
+
+| Demo: conversation explorer with flags and evidence | Demo: grader accuracy, dev and held-out test set |
+|---|---|
+| ![Conversation explorer page](docs/screenshots/demo-conversations.png) | ![Grader accuracy page](docs/screenshots/demo-accuracy.png) |
+
 ## MVP scope
 1. Synthetic dataset: a fictional Indian electronics brand ("Tarang Electronics"), with a KB, an escalation policy and conversations with planted faults.
 2. Hallucination grader.
@@ -41,7 +55,7 @@ The hallucination grader was tuned on the dev set, so the dev numbers are optimi
 5. Improvement report grouped by failure type and owner.
 6. Streamlit UI.
 
-Phase 2: regression testing (replay a golden set against a changed prompt or KB and diff the results).
+Not built: regression testing (replay a golden set against a changed prompt or KB and diff the results) and everything a real customer pilot needs. Both are listed in [`V2-PILOT.md`](V2-PILOT.md).
 
 ## Project layout
 ```
