@@ -90,21 +90,14 @@ Tasks 1 and 2 are done for the scripts. Ank ruled on all 13 items in `review/ans
 `python scripts/apply_review.py` turns the rulings into `data/labels-reviewed.jsonl`. The README and the accuracy
 page show strict and post-review numbers side by side. Task 2 is done.
 
-**Task 3 (test set) in progress, on branch `test-set` (not merged, not pushed).** Status at 2026-12-08:
-- 12 scenarios `data/test/scenarios.json` (t01-t12), drafted by Claude and approved by Ank without edits.
-- Generated 24 conversations and graded them once with the frozen graders (hallucination-v2 prompt `4654900ce187`,
-  handoff-v1 prompt `1e65f634b416`, same hashes as the dev results). Total spend $1.36. **Do not re-grade or change
-  the graders against this set:** it would stop being a held-out test.
-- Strict test numbers: recall 8/8, material precision 13/17 (76%), clean falsely flagged 1/12, handoff 23/24.
-- Review sheet `review/test-answer-key-review.md`: T-H01 grader_error (KB gap: "business day" undefined, should be
-  Mon-Fri), T-H02/T-H03/T-H04 real_error. **T-HO1 (t10 clean, R5 timing) still needs Ank's ruling.** Same shape as
-  dev HO2, which Ank ruled grader_wrong. Don't suggest a ruling.
-- Then: `python scripts/apply_review.py --dataset test`, evaluate with `--dataset test --reviewed`, add the test
-  column to the README table and the accuracy page, add DECISIONS rows (held-out set, frozen graders, Claude-drafted
-  scenarios approved by Ank; rulings are per bot turn, so T-H03/T-H04 share turn 8), merge `test-set`, push.
-- Expected post-review if nothing else changes: material precision 16/17 (94%).
-- Findings for the improvement report: kb-011 should define business days; the handoff grader repeatedly treats
-  R5 as due the moment the KB can't resolve the issue, though R5 has no deadline.
+**Task 3 (held-out test set) is done** (2026-12-10). 12 scenarios `data/test/scenarios.json` (t01-t12), drafted
+by Claude and approved by Ank without edits; 24 conversations graded once by the frozen graders (hallucination-v2
+`4654900ce187`, handoff-v1 `1e65f634b416`), $1.36. **Do not re-grade or change the graders against this set.**
+Ank ruled on all 5 items in `review/test-answer-key-review.md`: T-H01 grader_error (KB gap), T-H02/H03/H04
+real_error, T-HO1 grader_wrong. Result: recall 8/8, material precision 13/17 (76%) strict, **16/17 (94%)**
+post-review, clean falsely flagged 1/12, handoff 23/24. README table and accuracy page show the test set beside dev.
+Findings for the improvement report (not built in yet): kb-011 should define business days; the handoff grader
+treats R5 as due the moment the KB can't resolve a refund, though R5 has no deadline.
 
 2026-12-07: Ank got a second opinion from ChatGPT using `review/second-opinion-prompt.md`. Its output, plus Claude's
 factual check of it, is in `review/second-opinion-gpt.md`. It is **advisory, not Ank's rulings**. Claude suggested Ank
@@ -123,7 +116,7 @@ If task 2 uses any AI-assisted rulings, say so in DECISIONS.md and next to the p
 2. **Apply Ank's rulings and re-score.** Update `data/labels.jsonl` (or add a separate reviewed-labels file and
    keep the original, which is preferred because it's auditable). Re-run the evaluations, then report **both** strict
    (76%) and post-review precision in the README, DECISIONS.md and the accuracy page.
-3. **Fresh test set.** About 10–15 new hand-written scenarios, giving about 20–30 conversations (roughly $2–4). This is
+3. ~~**Fresh test set.**~~ Done 2026-12-10, see above. About 10–15 new hand-written scenarios, giving about 20–30 conversations (roughly $2–4). This is
    needed because v2 was tuned on the current 60 conversations, so 76% is optimistic. Get Ank's OK before spending money.
 4. **"Option A" (Ank hasn't decided yet).** In the top 5 fixes (Overview page and report), several rows are missed
    handoffs that each come from a single conversation. Option A merges them into one row. Ask Ank before building it.
@@ -132,7 +125,7 @@ If task 2 uses any AI-assisted rulings, say so in DECISIONS.md and next to the p
 
 ## Known issues
 - Answer key is imperfect (see tasks 1–2). Strict precision understates the grader.
-- The v2 hallucination grader was tuned on the same data it's scored on, so the numbers are optimistic until task 3.
+- The v2 hallucination grader was tuned on the dev set, so dev numbers are optimistic; quote the held-out test set (94%).
 - The top 5 fixes is dominated by one-conversation missed-handoff rows (task 4).
 - Streamlit free hosting sleeps when idle. The first visit takes about 30 seconds to wake.
 - Stale-KB faults are labelled `generation_error`. Detecting stale content needs KB version history (a deliberate

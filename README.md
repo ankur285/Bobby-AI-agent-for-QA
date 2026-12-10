@@ -15,16 +15,19 @@ Bobby also measures its own accuracy. Synthetic conversations have planted fault
 ## Why it exists
 B2B teams run many AI agents but can't tell how well they perform or where they fall short. Vendor analytics measure volume (containment, deflection), not correctness. Human-QA tools grade tone and empathy, but AI agents usually fail by stating false facts with confidence or by getting the handoff wrong.
 
-## Grader accuracy (60 synthetic conversations)
+## Grader accuracy
 
-| | Strict | After answer-key review |
-|---|---|---|
-| Hallucination recall (planted faults caught) | 19/19 | 19/19 |
-| Hallucination precision (material flags) | 34/45 (76%) | **43/45 (96%)** |
-| Clean conversations falsely flagged | 2/30 | 1/30 |
-| Handoff verdicts matching the answer key | 58/60 | 59/60 |
+| | Dev set, strict | Dev set, after review | **Held-out test set**, strict | **Held-out test set**, after review |
+|---|---|---|---|---|
+| Conversations | 60 | 60 | 24 | 24 |
+| Hallucination recall (planted faults caught) | 19/19 | 19/19 | 8/8 | 8/8 |
+| Hallucination precision (material flags) | 34/45 (76%) | 43/45 (96%) | 13/17 (76%) | **16/17 (94%)** |
+| Clean conversations falsely flagged | 2/30 | 1/30 | 1/12 | 1/12 |
+| Handoff verdicts matching the answer key | 58/60 | 59/60 | 23/24 | **23/24** |
 
-*Strict* scores against the answer key as written before the conversations were generated. The generator made some extra mistakes nobody planted, so I reviewed every disagreement between the graders and the key by hand ([`review/answer-key-review.md`](review/answer-key-review.md)): 9 flags were real errors the key was missing, 2 were grader mistakes, and one handoff label was wrong. Both columns are reproducible. Caveat: the hallucination grader was tuned on these same conversations, so these numbers are optimistic until it's measured on a fresh test set.
+*Strict* scores against the answer key as written before the conversations were generated. The generator made some extra mistakes nobody planted, so I reviewed every disagreement between the graders and the key by hand ([dev review](review/answer-key-review.md), [test review](review/test-answer-key-review.md)). On the dev set, 9 flags were real errors the key was missing, 2 were grader mistakes, and one handoff label was wrong. On the test set, 3 flags were real errors, 1 was a grader mistake caused by a KB gap, and the one handoff disagreement was a grader mistake. Every column can be reproduced.
+
+The hallucination grader was tuned on the dev set, so the dev numbers are optimistic. The **held-out test set** is the honest measure: 12 new scenarios, generated after both graders were frozen and graded once, with no prompt changes afterwards. Precision held up (94% vs 96% after review).
 
 ## MVP scope
 1. Synthetic dataset: a fictional Indian electronics brand ("Tarang Electronics"), with a KB, an escalation policy and conversations with planted faults.
@@ -57,8 +60,11 @@ data/
   conversations.jsonl  Generated transcripts (what graders see)
   labels.jsonl         Answer key (graders never see this)
   labels-reviewed.jsonl Answer key with the review rulings applied (built by scripts/apply_review.py)
+  test/                Held-out test set: 12 scenarios, 24 conversations, answer keys (same layout as above)
+results/test/          Frozen graders' results on the held-out test set
 review/
-  answer-key-review.md Every grader/answer-key disagreement, with Ank's ruling on each
+  answer-key-review.md      Every dev grader/answer-key disagreement, with Ank's ruling on each
+  test-answer-key-review.md The same for the held-out test set
 tests/
 ```
 
@@ -83,6 +89,8 @@ python scripts/evaluate_handoff.py
 
 python scripts/apply_review.py                           # turn review-sheet rulings into data/labels-reviewed.jsonl (free)
 python scripts/evaluate_hallucination.py --reviewed      # score against the reviewed answer key (same for handoff)
+python scripts/apply_review.py --dataset test            # same for the held-out test set (add --dataset test to
+python scripts/evaluate_hallucination.py --dataset test --reviewed  # any generate/grade/evaluate script)
 
 python scripts/build_report.py                           # improvement report from saved results (free)
 

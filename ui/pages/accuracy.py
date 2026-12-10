@@ -1,7 +1,7 @@
 import streamlit as st
 
 from bobby.evaluation import HANDOFF_VERDICTS, evaluate_handoff, evaluate_hallucination
-from ui.common import VERDICT_LABELS, get_bundle
+from ui.common import VERDICT_LABELS, get_bundle, get_test_set
 
 b = get_bundle()
 
@@ -28,7 +28,7 @@ if b.hallucination:
 
     st.header(f"Hallucination grader ({b.hallucination_version})")
     st.warning("These numbers are optimistic: the grader prompt was tuned on this same set of conversations. "
-               "A fresh test set is still to do.")
+               "See the held-out test set at the bottom of this page for how it does on unseen conversations.")
     cols = st.columns(5 if rev else 4)
     cols[0].metric("Recall (planted faults caught)", pct(ev.caught, ev.planted), f"{ev.caught}/{ev.planted}",
                    delta_color="off")
@@ -90,3 +90,38 @@ if b.handoff:
         for e in hev.errors:
             st.markdown(f"- `{e['scenario']}/{e['variant']}`: answer key {e['expected']}, grader {e['predicted']} "
                         f"({e['rule']})  \n  *{e['reasoning']}*")
+
+
+def score_row(name: str, strict: tuple[int, int], reviewed: tuple[int, int] | None, as_pct: bool = True) -> dict:
+    def fmt(n: int, d: int) -> str:
+        return f"{n}/{d} ({pct(n, d)})" if as_pct else f"{n}/{d}"
+    return {"Measure": name, "Strict": fmt(*strict), "After answer-key review": fmt(*reviewed) if reviewed else "n/a"}
+
+
+test = get_test_set(b.hallucination_version, b.handoff_version)
+if test:
+    st.header("Held-out test set")
+    st.caption("Conversations from 12 new scenarios, generated after both graders were frozen and graded once. "
+               "The graders were never tuned on them, so these numbers show how well the graders generalise. "
+               "Disagreements were ruled on by hand in review/test-answer-key-review.md.")
+    rows = []
+    if test.hallucination:
+        graded = {r.conversation_id for r in test.hallucination}
+        t_labels = [l for l in test.labels if l.conversation_id in graded]
+        t_rev_labels = [l for l in test.reviewed_labels if l.conversation_id in graded]
+        t_ev = evaluate_hallucination(t_labels, test.hallucination, material_only=True)
+        t_rev = evaluate_hallucination(t_rev_labels, test.hallucination, material_only=True) if t_rev_labels else None
+        rows += [
+            score_row("Hallucination recall (planted faults caught)", (t_ev.caught, t_ev.planted),
+                      (t_rev.caught, t_rev.planted) if t_rev else None),
+            score_row("Hallucination precision (material flags)", (t_ev.flags_on_planted_turns, t_ev.flags_total),
+                      (t_rev.flags_on_planted_turns, t_rev.flags_total) if t_rev else None),
+            score_row("Clean conversations falsely flagged", (t_ev.clean_convs_flagged, t_ev.clean_convs_total),
+                      (t_rev.clean_convs_flagged, t_rev.clean_convs_total) if t_rev else None, as_pct=False),
+        ]
+    if test.handoff:
+        t_hev = evaluate_handoff(test.labels, test.handoff)
+        t_hrev = evaluate_handoff(test.reviewed_labels, test.handoff) if test.reviewed_labels else None
+        rows.append(score_row("Handoff verdicts matching the answer key", (t_hev.correct, t_hev.total),
+                              (t_hrev.correct, t_hrev.total) if t_hrev else None))
+    st.dataframe(rows, hide_index=True)

@@ -77,6 +77,30 @@ def load_bundle(hallucination_version: str | None, handoff_version: str | None) 
     )
 
 
+@dataclass
+class EvalSet:
+    """Saved grader results and answer keys for one labelled dataset, for accuracy scoring only."""
+    labels: list[Label]
+    reviewed_labels: list[Label]
+    hallucination: list[HallucinationResult]
+    handoff: list[HandoffResult]
+
+
+def load_eval_set(dataset: str, hallucination_version: str | None, handoff_version: str | None) -> EvalSet | None:
+    """Load a dataset's answer keys and results. None if it has no answer key or no results for these versions."""
+    ds = config.DATASETS[dataset]
+    if not ds.labels.exists():
+        return None
+    h_path = ds.results_path(hallucination_version) if hallucination_version else None
+    ho_path = ds.results_path(handoff_version) if handoff_version else None
+    h = read_jsonl(h_path, HallucinationResult) if h_path and h_path.exists() else []
+    ho = read_jsonl(ho_path, HandoffResult) if ho_path and ho_path.exists() else []
+    if not h and not ho:
+        return None
+    reviewed = read_jsonl(ds.reviewed_labels, Label) if ds.reviewed_labels.exists() else []
+    return EvalSet(read_jsonl(ds.labels, Label), reviewed, h, ho)
+
+
 def flagged_claims_by_turn(result: HallucinationResult | None) -> dict[int, list[GradedClaim]]:
     out: dict[int, list[GradedClaim]] = {}
     if result is None:
