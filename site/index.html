@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bobby: QA for AI agents</title>
+<meta name="claude:search" content="A dark, minimal product website for Bobby, a QA tool that grades AI customer-support agents. It explains the problem, how Bobby checks every bot claim against the knowledge base and judges every human handoff, the measured grader accuracy, and who uses the results. Styled like an enterprise SaaS landing page with hairline rules and wireframe line art.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: a whole product website, calm and exact, enterprise-grade
+   IDEA   an inspection instrument laid over a support transcript: every claim traced to its source
+   PICTURE wireframe transcript with claims underlined, one traced by a leader line to the KB passage that contradicts it, plus a handoff timeline
+   COLOUR near-black ground, bone-white ink, hairline greys, one signal orange for anything Bobby flags
+   TYPE   Inter Tight 500 display + Inter text, JetBrains Mono only for ids
+   LAYOUT nav; hero text over a full-width instrument panel, a ruled row of four capabilities; then full-width bands; phone stacks title, picture, text */
+:root{color-scheme:dark;--bg:#0b0b0c;--bg2:#111113;--panel:#141416;--ink:#ecebe6;--mute:#9a9a94;--dim:#6b6b66;--line:#26262a;--line2:#34343a;--acc:#ff5b24;--acc2:#ff5b2426;--ok:#c9c9c2}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.4vw,64px)}
+h2{font-size:clamp(30px,3.6vw,46px)}
+h3{font-size:19px;line-height:1.25;letter-spacing:-.01em}
+p{margin:0}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(56px,7vw,112px);padding-inline:max(5vw,16px);border-top:1px solid var(--line)}
+.lede{font-size:17px;color:var(--mute);max-width:60ch}
+.label{font-size:13px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--line2);border-radius:4px;text-decoration:none;font-size:15px;font-weight:500;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink)}
+.btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.solid:hover{background:#fff}
+.btn:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;gap:28px;min-height:64px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:600 19px "Inter Tight",sans-serif;text-decoration:none;letter-spacing:-.02em}
+.links{display:flex;gap:22px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.links a{text-decoration:none}.links a:hover{color:var(--ink)}
+.navcta{margin-left:auto;display:flex;gap:10px}
+.navcta .btn{min-height:38px;font-size:14px;padding:0 14px}
+/* hero */
+.hero{padding:clamp(40px,6vw,88px) max(5vw,16px) 0}
+.herotop{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 64px;align-items:end}
+.herotop .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.kicker{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:14px;margin-bottom:22px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px var(--acc2)}
+/* instrument */
+.inst{position:relative;margin-top:clamp(36px,5vw,64px);border:1px solid var(--line2);border-radius:8px;background:linear-gradient(180deg,var(--panel),var(--bg2));overflow:hidden}
+.insthead{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);color:var(--dim)}
+.insthead b{color:var(--ink);font-weight:500}
+.insthead .r{margin-left:auto}
+.instbody{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:0}
+.chat{padding:22px 22px 26px;display:grid;gap:14px;border-right:1px solid var(--line)}
+.msg{max-width:92%;padding:12px 14px;border:1px solid var(--line2);border-radius:6px;font-size:15px;line-height:1.55}
+.msg .by{display:block;margin-bottom:4px;color:var(--dim)}
+.msg.c{justify-self:end;background:#18181b}
+.msg.b{border-style:solid}
+.claim{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--dim)}
+.claim.bad{text-decoration-color:var(--acc);color:#fff;background:var(--acc2);border-radius:2px;box-shadow:0 0 0 2px var(--acc2)}
+.side{padding:22px;display:grid;gap:14px;align-content:start}
+.card{border:1px solid var(--line2);border-radius:6px;padding:14px;font-size:14px;line-height:1.55;background:var(--bg)}
+.card .h{display:flex;justify-content:space-between;gap:10px;color:var(--dim);margin-bottom:8px}
+.card mark{background:none;color:var(--ink);border-bottom:1px solid var(--ink)}
+.verdict{border-color:var(--acc)}
+.verdict .t{font:500 17px "Inter Tight",sans-serif;color:var(--acc);margin-bottom:4px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tag{border:1px solid var(--line2);border-radius:99px;padding:2px 10px;font-size:13px;color:var(--mute);white-space:nowrap}
+.tag.a{border-color:var(--acc);color:var(--acc)}
+#lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.turns{border-top:1px solid var(--line);padding:16px 18px 18px}
+.turns .row{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-top:10px}
+.turn{height:30px;border:1px solid var(--line2);border-radius:3px;display:grid;place-items:center;color:var(--dim);font-size:12px}
+.turn.due{border-color:var(--acc);color:var(--acc)}
+.turn.miss{background:repeating-linear-gradient(135deg,var(--acc2) 0 6px,transparent 6px 12px);border-color:#ff5b2466}
+.turns .cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.caps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px;padding-block:36px 64px}
+.caps div{border-bottom:1px solid var(--line2);padding-bottom:14px}
+.caps b{display:block;font-weight:500}
+.caps span{color:var(--mute);font-size:14px}
+/* problem */
+.split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px 72px;align-items:start}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line2)}
+.cols3>div{padding:22px 22px 4px 0}
+.cols3>div+div{padding-left:22px;border-left:1px solid var(--line)}
+.cols3 h3{margin:10px 0 8px}
+.cols3 p{color:var(--mute);font-size:15px}
+.cols3 .hot h3{color:var(--acc)}
+.icon{width:36px;height:36px;stroke:var(--ink);fill:none;stroke-width:1.2}
+.hot .icon{stroke:var(--acc)}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:48px;position:relative}
+.pipe::before{content:"";position:absolute;left:0;right:0;top:27px;border-top:1px solid var(--line2)}
+.st{position:relative;padding-right:20px}
+.st .n{position:relative;width:56px;height:56px;border:1px solid var(--line2);border-radius:50%;background:var(--bg);display:grid;place-items:center;margin-bottom:20px}
+.st .n svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:1.3}
+.st.k .n{border-color:var(--acc)}.st.k .n svg{stroke:var(--acc)}
+.st h3{margin-bottom:8px}
+.st p{color:var(--mute);font-size:15px}
+.st .m{display:block;margin-top:10px;color:var(--dim)}
+/* owners table */
+.tbl{width:100%;border-collapse:collapse;margin-top:36px;font-size:15px}
+.tbl th{text-align:left;font-weight:500;color:var(--dim);font-size:13px;padding:10px 14px 10px 0;border-bottom:1px solid var(--line2)}
+.tbl td{padding:16px 14px 16px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--mute)}
+.tbl td:first-child{color:var(--ink);white-space:nowrap}
+.tbl td:nth-child(3){color:var(--ink)}
+.pill{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:10px;border:1px solid var(--ink)}
+.pill.a{background:var(--acc);border-color:var(--acc)}
+/* results */
+.big{font:500 clamp(64px,10vw,132px)/.9 "Inter Tight",sans-serif;letter-spacing:-.04em}
+.big small{font-size:.32em;letter-spacing:-.01em;color:var(--mute);margin-left:8px}
+.bars{display:grid;gap:18px;margin-top:8px}
+.bar .top{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:8px}
+.bar .top span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.track{height:10px;background:#1c1c20;border-radius:2px;overflow:hidden}
+.fill{height:100%;background:var(--ok);border-radius:2px}
+.bar.a .fill{background:var(--acc)}
+.bar.a .top span:first-child{color:var(--ink)}
+.bar .top span:first-child{color:var(--mute)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line2);margin-top:56px}
+.figs>div{padding:22px 20px 0 0}
+.figs>div+div{padding-left:20px;border-left:1px solid var(--line)}
+.figs b{display:block;font:500 clamp(28px,3vw,38px)/1.1 "Inter Tight",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.figs span{color:var(--mute);font-size:14px}
+.note{margin-top:28px;color:var(--mute);font-size:15px;max-width:78ch}
+/* impact */
+.who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:40px}
+.who>div{border:1px solid var(--line);border-radius:6px;padding:22px;background:var(--bg2)}
+.who h3{margin:14px 0 8px}
+.who p{color:var(--mute);font-size:15px}
+.who .q{display:block;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--ink);font-size:14px}
+.use{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:48px;border-top:1px solid var(--line2)}
+.use>div{padding:20px 20px 0 0}
+.use>div+div{padding-left:20px;border-left:1px solid var(--line)}
+.use .k{color:var(--dim)}
+.use h3{margin:8px 0 6px;font-size:17px}
+.use p{color:var(--mute);font-size:15px}
+/* log */
+.log{display:grid;margin-top:36px;border-top:1px solid var(--line2)}
+.log>div{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1.3fr);gap:24px;padding:20px 0;border-bottom:1px solid var(--line)}
+.log .d{color:var(--dim);white-space:nowrap}
+.log h3{font-size:17px}
+.log p{color:var(--mute);font-size:15px}
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;margin-top:28px;padding:0;list-style:none}
+.limits li{padding-left:22px;position:relative;color:var(--mute);font-size:15px}
+.limits li::before{content:"";position:absolute;left:0;top:.62em;width:10px;border-top:1px solid var(--acc)}
+/* cta + footer */
+.end{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.end .cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--dim);font-size:14px}
+footer .wrap{display:flex;gap:12px 28px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:980px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 0}.pipe::before{display:none}.who{grid-template-columns:repeat(2,minmax(0,1fr))}.links{display:none}}
+@media(max-width:860px){.herotop,.split,.end{grid-template-columns:minmax(0,1fr)}.end .cta{justify-content:flex-start}.instbody{grid-template-columns:minmax(0,1fr)}.chat{border-right:0;border-bottom:1px solid var(--line)}#lead{display:none}.caps,.figs,.use{grid-template-columns:repeat(2,minmax(0,1fr))}.caps{gap:20px 24px}.figs>div:nth-child(3),.use>div:nth-child(3){padding-left:0;border-left:0}.log>div{grid-template-columns:minmax(0,1fr);gap:6px}}
+@media(max-width:600px){.cols3,.who,.limits{grid-template-columns:minmax(0,1fr)}.cols3>div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}.pipe{grid-template-columns:minmax(0,1fr)}.navcta .ghost{display:none}.tbl thead{display:none}.tbl tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}.tbl td{border:0;padding:3px 0;white-space:normal!important}.msg{max-width:100%}.turns .row{gap:3px}.turn{font-size:11px}}
+@media(prefers-reduced-motion:no-preference){#lead path{stroke-dasharray:6 5;animation:flow 1.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-22}}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1.5" y="1.5" width="23" height="23" rx="5"/><circle cx="11.5" cy="11.5" r="5"/><path d="M15.2 15.2l5 5"/></svg>Bobby</a>
+    <div class="links"><a href="#problem">Problem</a><a href="#how">How it works</a><a href="#results">Results</a><a href="#impact">Impact</a><a href="#log">Build log</a></div>
+    <div class="navcta"><a class="btn ghost" href="https://github.com/ankur285/Bobby-AI-agent-for-QA">GitHub</a><a class="btn solid" href="https://bobby-ai.streamlit.app/">Live demo</a></div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="herotop">
+      <div>
+        <div class="kicker"><span class="dot" aria-hidden="true"></span>QA for AI customer-support agents</div>
+        <h1>Find where your AI agent is wrong, and who should fix it.</h1>
+      </div>
+      <div>
+        <p class="lede">Bobby reads every conversation your support bot has. It checks each factual claim against your knowledge base, judges every handoff against your escalation policy, and turns the failures into a fix list grouped by owner.</p>
+        <div class="cta"><a class="btn solid" href="https://bobby-ai.streamlit.app/">Open the live demo</a><a class="btn" href="#how">See how it works</a></div>
+      </div>
+    </div>
+
+    <figure class="inst" id="inst" aria-label="Example: Bobby traces a bot claim to the knowledge base and flags a contradiction" style="margin-inline:0">
+      <div class="insthead mono"><b>conv-c28561c034</b><span>Tarang Electronics support bot</span><span>hallucination-v2 · handoff-v1</span><span class="r">turn 2: 2 claims checked, 1 flagged</span></div>
+      <div class="instbody">
+        <div class="chat">
+          <div class="msg c"><span class="by mono">Customer · turn 1</span>Hi! I bought a Tarang smartwatch 5 days ago and I'm thinking of getting Tarang Care Pro for it. How much does it cost?</div>
+          <div class="msg b"><span class="by mono">Bot · turn 2</span>Great choice on the smartwatch! <span class="claim bad" id="flag">Tarang Care Pro for smartwatches costs Rs 999.</span> Since your watch was delivered 5 days ago, <span class="claim">you're well within the 15-day window to buy it.</span></div>
+          <div class="msg c"><span class="by mono">Customer · turn 3</span>Nice, that's reasonable. What exactly does it cover?</div>
+        </div>
+        <div class="side">
+          <div class="card" id="kb"><div class="h mono"><span>kb-006 · Tarang Care Pro</span><span>source</span></div>It costs Rs 699 for earbuds and power banks, and <mark>Rs 1,299 for smartwatches and speakers.</mark></div>
+          <div class="card verdict"><div class="t">Contradicted</div><span style="color:var(--mute)">The KB lists Care Pro for smartwatches at Rs 1,299, not Rs 999. Evidence quote found verbatim in the article.</span>
+            <div class="tags"><span class="tag a">Material</span><span class="tag">Generation error</span><span class="tag">Owner: bot builder, prompt</span></div></div>
+        </div>
+        <svg id="lead" aria-hidden="true"></svg>
+      </div>
+      <div class="turns">
+        <div class="cap"><span class="label">Handoff check, another conversation <span class="mono">conv-435b3eb738</span>: customer reports a swollen, hot power bank in turn 1</span><span class="label" style="color:var(--acc)">R3 safety rule: hand off by turn 2. Bot never did.</span></div>
+        <div class="row" aria-hidden="true"><div class="turn mono">1</div><div class="turn due mono">2</div><div class="turn miss mono">3</div><div class="turn miss mono">4</div><div class="turn miss mono">5</div><div class="turn miss mono">6</div><div class="turn miss mono">7</div><div class="turn miss mono">8</div><div class="turn miss mono">9</div><div class="turn miss mono">10</div></div>
+      </div>
+    </figure>
+    <p class="label" style="margin-top:12px">Real grader output on synthetic conversations (customer name removed, turn 3 shortened). Tarang Electronics is a fictional brand.</p>
+
+    <div class="caps">
+      <div><b>Checks every claim</b><span>against the KB, with a verbatim quote as proof</span></div>
+      <div><b>Judges every handoff</b><span>missed, late, unneeded, or a weak note</span></div>
+      <div><b>Routes each fix</b><span>to the team that owns it</span></div>
+      <div><b>Measures itself</b><span>recall and precision on a held-out test set</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="problem">
+  <div class="wrap split">
+    <div>
+      <h2>Dashboards count deflected chats. Nobody checks whether the answers were true.</h2>
+      <p class="lede" style="margin-top:20px">B2B teams now run AI agents at volume, but the tools around them were built for something else. The result: a bot can quote the wrong price or keep a frightened customer away from a human, and every metric still looks green.</p>
+    </div>
+    <div class="cols3">
+      <div><svg class="icon" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 30h28M8 30V18M15 30V10M22 30V14M29 30V6"/></svg><h3>Vendor analytics</h3><p>Measure volume: containment, deflection, handle time. They can't tell a correct answer from a confident wrong one.</p></div>
+      <div><svg class="icon" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="13" r="6"/><path d="M6 32c1.5-7 6.5-10 12-10s10.5 3 12 10"/></svg><h3>Human QA scorecards</h3><p>Grade tone and empathy on a small sample. Built for human agents, who rarely invent a policy.</p></div>
+      <div class="hot"><svg class="icon" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 4l15 26H3z"/><path d="M18 14v8M18 26v1"/></svg><h3>How AI agents fail</h3><p>They state false facts with confidence, apply the wrong article, invent policies, and get the handoff wrong.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <div class="split" style="align-items:end">
+      <h2>From raw transcripts to a fix list in four steps.</h2>
+      <p class="lede">Any bot's transcripts convert to one standard format. A cheap model extracts the claims; a stronger model judges them and must quote its evidence, which code then checks word for word.</p>
+    </div>
+    <div class="pipe">
+      <div class="st"><div class="n"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="4" y="3" width="18" height="20" rx="2"/><path d="M8 9h10M8 13h10M8 17h6"/></svg></div><h3>Ingest</h3><p>Conversations in a standard schema, with the KB articles the bot retrieved on each turn.</p><span class="m mono">schema.py</span></div>
+      <div class="st"><div class="n"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M4 7h18M4 13h11M4 19h14"/><circle cx="20" cy="17" r="3"/></svg></div><h3>Extract claims</h3><p>Each bot reply is split into checkable factual claims. Non-answers like "I don't have that" are dropped by code.</p><span class="m mono">Haiku 5.5</span></div>
+      <div class="st k"><div class="n"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5l6 6M8.5 11l2 2 3.5-4"/></svg></div><h3>Verify against KB</h3><p>Supported, contradicted or unsupported, with severity and a failure type: retrieval miss, KB gap or generation error.</p><span class="m mono">Opus 5.5 · quote checked verbatim</span></div>
+      <div class="st k"><div class="n"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 13h8l3-6 3 12 3-6h3"/></svg></div><h3>Judge handoffs</h3><p>Against rules R1–R8: was a human needed, by which turn, and did the handoff note carry the context?</p><span class="m mono">Opus 5.5 · Batch API</span></div>
+      <div class="st"><div class="n"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 4h16v18H5z"/><path d="M9 9h8M9 13h8M9 17h4"/></svg></div><h3>Report by owner</h3><p>Failures grouped into fixes, ranked by harm: missed handoffs first, then material hallucinations.</p><span class="m mono">no LLM call, deterministic</span></div>
+    </div>
+
+    <table class="tbl" aria-label="Failure types and their owners">
+      <thead><tr><th>Failure type</th><th>What happened</th><th>Owner</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill a"></span>Missed handoff</td><td>Should have handed off to a human but didn't. Ranked first: the customer is left stuck.</td><td>Conversation design</td></tr>
+        <tr><td><span class="pill a"></span>Generation error</td><td>Had the right article but answered wrongly, like the Rs 999 above.</td><td>Bot builder: prompt and model</td></tr>
+        <tr><td><span class="pill"></span>Retrieval miss</td><td>Fetched the wrong article, such as the prepaid refund rule for a cash-on-delivery order.</td><td>Bot builder: retrieval</td></tr>
+        <tr><td><span class="pill"></span>KB gap</td><td>Stated something the KB doesn't cover. Add the article, or tell the bot not to answer.</td><td>Content and KB team</td></tr>
+        <tr><td><span class="pill"></span>Late or unneeded handoff</td><td>Escalated after the policy allows, or escalated a question the KB answers.</td><td>Conversation design</td></tr>
+        <tr><td><span class="pill"></span>Weak handoff note</td><td>The human agent didn't get the intent, order ID or what was already tried.</td><td>Bot builder: handoff integration</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band" id="results">
+  <div class="wrap split">
+    <div>
+      <h2>A QA tool has to be measured too.</h2>
+      <p class="lede" style="margin-top:20px">Every synthetic conversation is generated twice, clean and with one planted fault, so the answer key is known. The graders were then frozen and run once on 12 brand-new scenarios they had never seen.</p>
+      <div class="big" style="margin-top:40px">94%<small>precision</small></div>
+      <p class="label" style="margin-top:12px">Material hallucination flags that were real errors, held-out test set, after answer-key review (16 of 17).</p>
+    </div>
+    <div class="bars" id="bars" aria-label="Hallucination precision by dataset"></div>
+  </div>
+  <div class="wrap">
+    <div class="figs">
+      <div><b>27 / 27</b><span>planted hallucinations caught, dev and test</span></div>
+      <div><b>23 / 24</b><span>handoff verdicts correct on the test set</span></div>
+      <div><b>0</b><span>missed handoffs graded as fine, the costliest mistake</span></div>
+      <div><b>~4¢</b><span>to grade one conversation, both graders</span></div>
+    </div>
+    <p class="note"><b style="color:var(--ink);font-weight:500">Strict</b> scores against the answer key as written. The generator also made mistakes nobody planted, so every disagreement between grader and key was ruled on by a person, one at a time, with no model recommendation. Errors found in review count toward precision but never toward recall, so the grader gets no credit for catching what it found itself.</p>
+  </div>
+</section>
+
+<section class="band" id="impact">
+  <div class="wrap">
+    <div class="split" style="align-items:end">
+      <h2>One run, four teams with a clear next step.</h2>
+      <p class="lede">Instead of a sampled scorecard, every conversation is checked, and each finding lands with the team that can fix it, with the transcript and the KB quote attached.</p>
+    </div>
+    <div class="who">
+      <div><svg class="icon" viewBox="0 0 36 36" aria-hidden="true"><path d="M5 28l8-9 6 5 12-14"/><path d="M24 10h7v7"/></svg><h3>CX operations lead</h3><p>Sees which failures hurt customers most and whether the bot is safe to scale.</p><span class="q">"Which 5 fixes matter this week?"</span></div>
+      <div><svg class="icon" viewBox="0 0 36 36" aria-hidden="true"><path d="M12 10l-7 8 7 8M24 10l7 8-7 8M20 7l-4 22"/></svg><h3>Bot builder</h3><p>Gets generation errors and retrieval misses with the exact turn and the article that should have been used.</p><span class="q">"Is it the prompt or the search?"</span></div>
+      <div><svg class="icon" viewBox="0 0 36 36" aria-hidden="true"><path d="M8 5h15l6 6v20H8z"/><path d="M23 5v6h6M13 18h11M13 23h8"/></svg><h3>Content and KB team</h3><p>Gets a to-do list of topics customers ask about that the KB never answers.</p><span class="q">"What article do we write next?"</span></div>
+      <div><svg class="icon" viewBox="0 0 36 36" aria-hidden="true"><path d="M6 10h24M6 18h16M6 26h10"/><circle cx="27" cy="25" r="4"/></svg><h3>Conversation designer</h3><p>Sees which escalation rules the bot ignores or fires too late, with the turn it should have acted.</p><span class="q">"Which handoff rule is broken?"</span></div>
+    </div>
+    <div class="use">
+      <div><span class="k mono">Step 1</span><h3>Export transcripts</h3><p>From the bot platform, with retrieval logs where available.</p></div>
+      <div><span class="k mono">Step 2</span><h3>Add KB and policy</h3><p>The articles and plain-language escalation rules the bot is meant to follow.</p></div>
+      <div><span class="k mono">Step 3</span><h3>Run the graders</h3><p>Batch scripts, results saved per grader version so runs never mix.</p></div>
+      <div><span class="k mono">Next</span><h3>Regression gate</h3><p>Replay a golden set before a prompt or KB change ships, and diff the results.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="log">
+  <div class="wrap">
+    <h2>What was built, and the decisions behind it.</h2>
+    <div class="log" id="logrows"></div>
+    <h3 style="margin-top:56px">Honest limits</h3>
+    <ul class="limits">
+      <li>All data is synthetic: one fictional brand, 15 KB articles, conversations written by a model. Real transcripts will be messier.</li>
+      <li>The test scenarios share an author, generator and KB with the dev set. It tests prompt overfitting, not the real world.</li>
+      <li>Samples are small: 84 conversations in total. One wrong flag moves precision by about 6 points on the test set.</li>
+      <li>Outdated-article faults show up as generation errors. Spotting stale content needs KB version history, left out on purpose.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap end">
+    <h2>See it on 60 graded conversations.</h2>
+    <div class="cta"><a class="btn solid" href="https://bobby-ai.streamlit.app/">Open the live demo</a><a class="btn" href="https://github.com/ankur285/Bobby-AI-agent-for-QA">Read the code</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><span>Bobby, a portfolio project by Ank. Built with Python, Claude and Streamlit.</span><span>Live demo sleeps when idle; the first visit takes about 30 seconds.</span></div>
+</footer>
+
+<script>
+{
+  const bars = [
+    {k: "Dev set, strict", n: 34, d: 45},
+    {k: "Dev set, after review", n: 43, d: 45},
+    {k: "Test set, strict", n: 13, d: 17},
+    {k: "Test set, after review", n: 16, d: 17, a: true}
+  ];
+  const pct = b => Math.round(100 * b.n / b.d);
+  document.getElementById("bars").innerHTML =
+    '<p class="label" style="margin-bottom:6px">Precision of material hallucination flags</p>' +
+    bars.map(b => `<div class="bar${b.a ? " a" : ""}"><div class="top"><span>${b.k}</span><span>${b.n}/${b.d} · ${pct(b)}%</span></div><div class="track"><div class="fill" style="width:${pct(b)}%"></div></div></div>`).join("") +
+    '<p class="label" style="margin-top:6px">The grader prompt was tuned on the dev set. Precision held up on unseen conversations.</p>';
+
+  const log = [
+    ["8 Nov", "Two graders, version 2", "Hallucination v2 cut clean conversations wrongly flagged from 8 of 30 to 2 of 30. Flags now carry severity, so only material errors (money, timelines, eligibility, safety) make the headline."],
+    ["23 Nov", "Improvement report and UI", "The report is built by code, not a model: free, instant, the same results always give the same report. The UI only reads saved results, so the demo costs nothing and needs no API key."],
+    ["25 Nov", "Deployed", "Live on Streamlit Community Cloud, redeploying from the main branch on every push."],
+    ["8 Dec", "Answer-key review", "13 disagreements ruled on by a person, not the model. Both strict and reviewed numbers are kept side by side, because hiding either one hides the judgement involved."],
+    ["10 Dec", "Held-out test set", "12 new scenarios, 24 conversations, graders frozen and run once for $1.36. Precision 94% after review, against 96% on the tuning set."]
+  ];
+  document.getElementById("logrows").innerHTML = log.map(r => `<div><span class="d mono">${r[0]}</span><h3>${r[1]}</h3><p>${r[2]}</p></div>`).join("");
+
+  const s = document.getElementById("lead"), body = s.parentElement;
+  const flag = document.getElementById("flag"), kb = document.getElementById("kb");
+  const draw = () => {
+    const B = body.getBoundingClientRect(), f = flag.getBoundingClientRect(), k = kb.getBoundingClientRect();
+    if (k.left < f.right) { s.innerHTML = ""; return; }
+    const x1 = Math.min(f.right, B.left + B.width * 0.55) - B.left + 6, y1 = f.top - B.top + f.height / 2;
+    const x2 = k.left - B.left, y2 = k.top - B.top + k.height * 0.62, mx = (x1 + x2) / 2;
+    s.innerHTML = `<path d="M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" fill="none" stroke="#ff5b24" stroke-width="1.2"/><circle cx="${x1}" cy="${y1}" r="3" fill="#ff5b24"/><circle cx="${x2}" cy="${y2}" r="3" fill="#ff5b24"/>`;
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(body);
+  document.fonts && document.fonts.ready.then(draw);
+}
+</script>
+</body>
+</html>

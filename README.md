@@ -3,6 +3,10 @@
 > Status: MVP in progress. Synthetic data only.
 >
 > **Live demo:** https://bobby-ai.streamlit.app/ (free hosting sleeps when idle; if you see a wake-up button, click it and wait ~30 seconds)
+>
+> **Project website:** https://bobby-qa.onrender.com/ (the problem, how it works, results and impact on one page; source in `site/`)
+>
+> **Next step:** this is finished as a portfolio project. What a real customer pilot would need is in [`V2-PILOT.md`](V2-PILOT.md).
 
 ## What it does
 Bobby reads an AI support agent's conversations and finds where the agent is failing and who should fix it. It grades two things that human-QA scorecards miss:

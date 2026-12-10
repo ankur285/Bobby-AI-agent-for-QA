@@ -105,6 +105,11 @@ quick-read the well-grounded items and decide the judgement-call items (H03, H04
 hasn't ruled yet.
 If task 2 uses any AI-assisted rulings, say so in DECISIONS.md and next to the post-review numbers.
 
+**2026-12-10: project website and scope decision.** `site/index.html` is a one-page dark website explaining the
+problem, the work and the impact; `render.yaml` deploys it as a Render static site (`bobby-qa`). Ank decided to finish
+Bobby as a **portfolio project for now**. Everything a real pilot would need is in `V2-PILOT.md`; don't start it
+unless Ank asks.
+
 ## Next tasks (priority order)
 1. **Answer-key review sheet (no API calls).** Create a Markdown review sheet in the repo (e.g.
    `review/answer-key-review.md`) listing every disputed label so **Ank rules on each one, not Claude**:

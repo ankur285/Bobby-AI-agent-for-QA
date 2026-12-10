@@ -1,0 +1,9 @@
+# Render Blueprint for the Bobby project website (site/index.html), a static page with no build step.
+# In Render: New > Blueprint > pick this repo. Render reads this file and creates the static site.
+services:
+  - type: web
+    name: bobby-qa
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: ./site
+    autoDeployTrigger: commit
