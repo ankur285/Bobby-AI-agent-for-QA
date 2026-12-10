@@ -207,7 +207,7 @@ Strict material precision counts each of these as a false positive. Each needs a
 **Ank's ruling** (tick exactly one: change `[ ]` to `[x]`):
 
 - [ ] `label_wrong`: The label is wrong. Change it to the grader's verdict.
-- [ ] `grader_wrong`: The grader is wrong. Keep the label.
+- [x] `grader_wrong`: The grader is wrong. Keep the label.
 - [ ] `debatable`: Debatable. Leave this conversation out of the post-review score.
 
 **Ank's notes:**
